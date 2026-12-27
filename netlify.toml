@@ -9,3 +9,7 @@
   NODE_VERSION = "24"
   NEXT_PUBLIC_CATALOGUE_ONLY = "true"
   NEXT_PUBLIC_DEFAULT_REGION = "ng"
+
+# Named here because Netlify doesn't find Next.js by itself in a repository of several apps.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
