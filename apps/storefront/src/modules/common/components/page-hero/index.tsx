@@ -2,6 +2,7 @@ import type { PagePicture } from "@lib/content/page-pictures"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { clx } from "@modules/common/components/ui"
 import { getImageProps } from "next/image"
+import Film from "./film"
 
 type Crumb = { name: string; href: string }
 
@@ -32,10 +33,15 @@ export default function PageHero({
 
   return (
     <section
-      className={clx("zb-page-hero", dark ? "text-white" : "text-ink")}
+      className={clx(
+        "zb-page-hero",
+        set?.film && "zb-page-hero-tall",
+        dark ? "text-white" : "text-ink"
+      )}
       style={{ backgroundColor: set?.color ?? "#fce1ea" }}
     >
       {set && <Picture {...set} />}
+      {set?.film && <Film {...set.film} />}
       {photo && <Photo src={photo} />}
       <div className="zb-page-hero-text content-container">
         <nav

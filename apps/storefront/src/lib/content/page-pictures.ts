@@ -3,12 +3,16 @@
  * page from our own 3D products: see zarabeauty/render. `color` is the colour
  * of the set behind the title, and `dark` says whether that text is white.
  */
+export type PageFilm = { wide: string; phone: string; about: string }
+
 export type PagePicture = {
   wide: string
   phone: string
   alt: string
   color: string
   dark: boolean
+  /* Plays over the picture, which must be its first frame. */
+  film?: PageFilm
 }
 
 const picture = (

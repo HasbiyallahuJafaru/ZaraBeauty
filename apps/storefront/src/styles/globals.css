@@ -442,6 +442,57 @@ p {
     left: 50%;
   }
 }
+/* An opening with a film: as tall as the film needs, so nothing is cut off. The
+   film lies exactly over the picture. */
+.zb-page-hero-moving {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+}
+.zb-page-hero-moving video {
+  display: block;
+  width: 100%;
+  max-height: 620px;
+  object-fit: cover;
+}
+.zb-page-hero-tall .zb-page-hero-photo {
+  mask-image: linear-gradient(transparent, #000 14%);
+}
+.zb-page-hero-tall .zb-page-hero-photo img {
+  animation: none;
+}
+/* The phone film's shape, so the page keeps its height while it loads. */
+.zb-page-hero-tall .zb-page-hero-photo :is(img, video) {
+  aspect-ratio: 1280 / 1412;
+}
+.zb-page-hero-pause {
+  position: absolute;
+  right: 16px;
+  bottom: 40px;
+  z-index: 1;
+}
+@media (min-width: 1024px) {
+  .zb-page-hero-tall {
+    min-height: min(56.25vw, calc(100svh - 76px));
+  }
+  .zb-page-hero-tall .zb-page-hero-photo {
+    mask-image: none;
+  }
+  .zb-page-hero-moving {
+    inset: 0;
+  }
+  .zb-page-hero-moving video {
+    height: 100%;
+    max-height: none;
+  }
+  .zb-page-hero-tall .zb-page-hero-photo :is(img, video) {
+    object-position: 50% 40%;
+  }
+  .zb-page-hero-pause {
+    right: 40px;
+    bottom: 64px;
+  }
+}
 /* The leaf from the logo: two round corners, two crisp ones. */
 .zb-treatment-photo {
   --leaf: clamp(72px, 13vw, 190px);
