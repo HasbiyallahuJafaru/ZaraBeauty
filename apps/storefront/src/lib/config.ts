@@ -1,3 +1,4 @@
+import { CATALOGUE_ONLY, readCatalogue } from "@lib/catalogue"
 import { getLocaleHeader } from "@lib/util/get-locale-header"
 import Medusa, { FetchArgs, FetchInput } from "@medusajs/js-sdk"
 
@@ -20,6 +21,8 @@ sdk.client.fetch = async <T>(
   input: FetchInput,
   init?: FetchArgs
 ): Promise<T> => {
+  if (CATALOGUE_ONLY) return readCatalogue(input, init) as Promise<T>
+
   const headers = init?.headers ?? {}
   let localeHeader: Record<string, string | null> | undefined
   try {

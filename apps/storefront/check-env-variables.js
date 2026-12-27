@@ -10,6 +10,9 @@ const requiredEnvs = [
 ];
 
 function checkEnvVariables() {
+  // A shop without a backend needs no key (src/lib/catalogue.ts).
+  if (process.env.NEXT_PUBLIC_CATALOGUE_ONLY === "true") return;
+
   const missingEnvs = requiredEnvs.filter(function (env) {
     c;
     return !process.env[env.key];

@@ -1,5 +1,6 @@
 "use client"
 
+import { CATALOGUE_ONLY } from "@lib/catalogue"
 import { Popover, PopoverPanel, Transition } from "@headlessui/react"
 import useToggleState from "@lib/hooks/use-toggle-state"
 import { HttpTypes } from "@medusajs/types"
@@ -118,24 +119,26 @@ const SideMenu = ({
                   </li>
                 </ul>
 
-                <div className="grid grid-cols-2 gap-3 py-6">
-                  <LocalizedClientLink
-                    href="/account"
-                    onClick={close}
-                    className="zb-btn-ghost zb-btn-sm h-11 px-3"
-                    data-testid="account-link"
-                  >
-                    <UserIcon size={18} /> Account
-                  </LocalizedClientLink>
-                  <LocalizedClientLink
-                    href="/cart"
-                    onClick={close}
-                    className="zb-btn-ghost zb-btn-sm h-11 px-3"
-                    data-testid="bag-link"
-                  >
-                    <BagIcon size={18} /> Bag
-                  </LocalizedClientLink>
-                </div>
+                {!CATALOGUE_ONLY && (
+                  <div className="grid grid-cols-2 gap-3 py-6">
+                    <LocalizedClientLink
+                      href="/account"
+                      onClick={close}
+                      className="zb-btn-ghost zb-btn-sm h-11 px-3"
+                      data-testid="account-link"
+                    >
+                      <UserIcon size={18} /> Account
+                    </LocalizedClientLink>
+                    <LocalizedClientLink
+                      href="/cart"
+                      onClick={close}
+                      className="zb-btn-ghost zb-btn-sm h-11 px-3"
+                      data-testid="bag-link"
+                    >
+                      <BagIcon size={18} /> Bag
+                    </LocalizedClientLink>
+                  </div>
+                )}
               </nav>
 
               {(!!locales?.length || hasCountryChoice) && (

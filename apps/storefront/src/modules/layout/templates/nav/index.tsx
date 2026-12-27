@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 
+import { CATALOGUE_ONLY } from "@lib/catalogue"
 import { listCategories } from "@lib/data/categories"
 import { getLocale } from "@lib/data/locale-actions"
 import { listLocales } from "@lib/data/locales"
@@ -64,28 +65,32 @@ export default async function Nav() {
 
         <div className="flex items-center gap-1">
           <Search />
-          <LocalizedClientLink
-            className="zb-icon-btn hidden small:flex"
-            href="/account"
-            aria-label="Your account"
-            data-testid="nav-account-link"
-          >
-            <UserIcon size={22} />
-          </LocalizedClientLink>
-          <Suspense
-            fallback={
+          {!CATALOGUE_ONLY && (
+            <>
               <LocalizedClientLink
-                className="zb-icon-btn"
-                href="/cart"
-                aria-label="Bag"
-                data-testid="nav-cart-link"
+                className="zb-icon-btn hidden small:flex"
+                href="/account"
+                aria-label="Your account"
+                data-testid="nav-account-link"
               >
-                <BagIcon size={23} />
+                <UserIcon size={22} />
               </LocalizedClientLink>
-            }
-          >
-            <CartButton />
-          </Suspense>
+              <Suspense
+                fallback={
+                  <LocalizedClientLink
+                    className="zb-icon-btn"
+                    href="/cart"
+                    aria-label="Bag"
+                    data-testid="nav-cart-link"
+                  >
+                    <BagIcon size={23} />
+                  </LocalizedClientLink>
+                }
+              >
+                <CartButton />
+              </Suspense>
+            </>
+          )}
         </div>
       </nav>
     </HeaderShell>

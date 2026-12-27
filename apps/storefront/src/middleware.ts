@@ -1,3 +1,4 @@
+import { CATALOGUE_ONLY } from "@lib/catalogue"
 import { HttpTypes } from "@medusajs/types"
 import { NextRequest, NextResponse } from "next/server"
 
@@ -92,10 +93,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // Bag, checkout and account pages need the backend.
+  if (CATALOGUE_ONLY && /^(\/[a-z]{2})?\/(account|cart|checkout|order|verify-account)(\/|$)/.test(request.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL("/", request.url), 307)
+  }
+
   const cacheIdCookie = request.cookies.get("_medusa_cache_id")
   const cacheId = cacheIdCookie?.value || crypto.randomUUID()
 
-  const regionMap = await getRegionMap(cacheId)
+  const regionMap = CATALOGUE_ONLY
+    ? new Map([[DEFAULT_REGION, 1]])
+    : await getRegionMap(cacheId)
   const countryCode = await getCountryCode(request, regionMap)
 
   // if the country code is available, use it, otherwise use the default region

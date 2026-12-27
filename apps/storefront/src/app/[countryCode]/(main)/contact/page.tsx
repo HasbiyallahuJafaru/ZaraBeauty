@@ -1,3 +1,4 @@
+import { CATALOGUE_ONLY } from "@lib/catalogue"
 import { Metadata } from "next"
 
 import { DECISION_DAYS, REPLY_DAYS } from "@lib/content/policy-terms"
@@ -98,11 +99,16 @@ export default function ContactPage() {
           not ask for them.
         </p>
         <p>
-          You can see your orders in{" "}
-          <LocalizedClientLink href="/account/orders" className={policyLinkClass}>
-            your account
-          </LocalizedClientLink>
-          . To send something back, read our{" "}
+          {!CATALOGUE_ONLY && (
+            <>
+              You can see your orders in{" "}
+              <LocalizedClientLink href="/account/orders" className={policyLinkClass}>
+                your account
+              </LocalizedClientLink>
+              .{" "}
+            </>
+          )}
+          To send something back, read our{" "}
           <LocalizedClientLink href="/returns" className={policyLinkClass}>
             returns policy
           </LocalizedClientLink>{" "}

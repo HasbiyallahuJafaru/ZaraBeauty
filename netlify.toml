@@ -1,0 +1,11 @@
+# The shop website on Netlify. Without a live backend it shows the saved catalogue
+# (apps/storefront/src/lib/catalogue.ts). Once the backend is online, remove
+# NEXT_PUBLIC_CATALOGUE_ONLY and set the backend address and key in Netlify.
+[build]
+  command = "pnpm --filter @dtc/storefront build"
+  publish = "apps/storefront/.next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_PUBLIC_CATALOGUE_ONLY = "true"
+  NEXT_PUBLIC_DEFAULT_REGION = "ng"
