@@ -1242,3 +1242,9 @@ html[data-sweep]::view-transition-new(root) {
     transform: translateY(8px);
   }
 }
+
+/* The "Powered by Netlify" badge, hidden at the owner's request. Not needed once it
+   is off in Netlify: Project configuration > General. */
+#nl-badge-frame {
+  display: none !important;
+}
