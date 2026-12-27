@@ -62,6 +62,18 @@ const ImageGallery = ({ images: own, fallback, title = "Product", overlay }: Ima
               images.length === 1 && "w-full small:aspect-[4/5]"
             )}
           >
+            {/* The size the shop's cards use, so usually here already: it stands in
+                while the sharp picture arrives. */}
+            {!!image.url && index === 0 && (
+              <Image
+                src={image.url}
+                loading="eager"
+                alt=""
+                fill
+                sizes="(max-width: 1024px) 50vw, 400px"
+                className="zb-settle object-cover"
+              />
+            )}
             {!!image.url && (
               <Image
                 src={image.url}
