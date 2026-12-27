@@ -1,4 +1,5 @@
 import { productModels } from "@lib/content/product-models"
+import { AT_CENTRE, drawEvery, whenStill } from "@lib/util/quiet-moment"
 import {
   loadBotanicals,
   type Piece,
@@ -186,6 +187,7 @@ export const createHeroScene = async (
   let time = 0
   const look = { x: 0, goalX: 0 }
   let last = 0
+  let drawn = 0
   let frame = 0
 
   const draw = () => {
@@ -232,7 +234,10 @@ export const createHeroScene = async (
     const ease = 1 - Math.exp(-dt * 3)
     look.x += (look.goalX - look.x) * ease
     if (sharp.tooSlow(dt)) fit()
-    else draw()
+    else if (now - drawn >= drawEvery()) {
+      drawn = now
+      draw()
+    }
   }
 
   const fit = () => {
@@ -252,7 +257,7 @@ export const createHeroScene = async (
     if (!entry.isIntersecting || options.reducedMotion) return
     last = performance.now()
     frame = requestAnimationFrame(tick)
-  })
+  }, { rootMargin: AT_CENTRE })
 
   const heroScene: HeroScene = {
     lookTo: (x) => {
@@ -278,10 +283,12 @@ export const createHeroScene = async (
 
   // Prepared in the background, so the page keeps scrolling meanwhile.
   await renderer.compileAsync(scene, camera)
+  await whenStill()
   if (options.signal.aborted) {
     heroScene.dispose()
     return
   }
+  fit() // The first picture is ready before anything fades in.
   resize.observe(host)
   seen.observe(host)
   return heroScene

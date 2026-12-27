@@ -9,7 +9,7 @@ type ViewerProps = {
   model: ProductModel
   title: string
   size?: string
-  /* Opened by the page, not by a click: keeps the photo until 3D is ready. */
+  /* Opened by the page, not by a click: the 3D fades in over the photo. */
   quiet?: boolean
   onClose: () => void
 }
@@ -31,6 +31,7 @@ const Viewer = ({ model, title, size, quiet, onClose }: ViewerProps) => {
       size: sizeRef.current,
       reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
       signal: abort.signal,
+      closeUp: quietRef.current ? 1.15 : 1,
     })
       .then((scene) => {
         if (!scene) return
@@ -62,10 +63,7 @@ const Viewer = ({ model, title, size, quiet, onClose }: ViewerProps) => {
 
   return (
     <div
-      className={clx(
-        "absolute inset-0",
-        !(quiet && status !== "ready") && "bg-[#F9D3DE]"
-      )}
+      className={clx("absolute inset-0", !quiet && "bg-[#F9D3DE]")}
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose()
       }}
@@ -82,7 +80,7 @@ const Viewer = ({ model, title, size, quiet, onClose }: ViewerProps) => {
           sceneRef.current?.turn(e.key === "ArrowLeft" ? -0.5 : 0.5)
         }}
         className={clx(
-          "absolute inset-0 cursor-grab transition-opacity duration-500 active:cursor-grabbing",
+          "absolute inset-0 cursor-grab transition-opacity duration-700 active:cursor-grabbing",
           status === "ready" ? "opacity-100" : "opacity-0"
         )}
       />

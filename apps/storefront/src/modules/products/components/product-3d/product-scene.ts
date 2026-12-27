@@ -1,4 +1,5 @@
 import type { ProductModel } from "@lib/content/product-models"
+import { drawEvery, whenStill } from "@lib/util/quiet-moment"
 import {
   CanvasTexture,
   Color,
@@ -223,6 +224,10 @@ export const createProductScene = async (
     signal: AbortSignal
     /* Moves the product right by this share of the width, to leave room for text. */
     shift?: () => number
+    /* The part of the window it must reach to move, as a rootMargin. */
+    awake?: string
+    /* Starts this much larger, the size of the photo it replaces, then settles. */
+    closeUp?: number
   }
 ): Promise<ProductScene | undefined> => {
   const [root, print, plants] = await Promise.all([
@@ -236,6 +241,7 @@ export const createProductScene = async (
     return
   }
 
+  await whenStill()
   const renderer = new WebGLRenderer({ antialias: true })
   renderer.toneMapping = NeutralToneMapping
   renderer.toneMappingExposure = 1.08
@@ -310,8 +316,11 @@ export const createProductScene = async (
   let visible = true
   let last = performance.now()
   let dirty = true
+  let drawn = 0
   let playing = false
   let actTime = -0.6
+  let zoom = 1
+  let near = options.reducedMotion ? 0 : (options.closeUp ?? 1) - 1
 
   /* The lid lands on the right, a touch forward, clear of the flowers. */
   const aim = () => {
@@ -508,9 +517,18 @@ export const createProductScene = async (
         dirty = true
       }
     }
+    if (near) {
+      near = near < 0.001 ? 0 : near * Math.exp(-dt * 2.2)
+      camera.zoom = zoom * (1 + near)
+      camera.updateProjectionMatrix()
+      dirty = true
+    }
     if (!dirty) return
     if (sharp.tooSlow(dt)) fit()
-    else draw()
+    else if (now - drawn >= drawEvery()) {
+      drawn = now
+      draw()
+    }
   }
 
   const fit = () => {
@@ -521,7 +539,8 @@ export const createProductScene = async (
     // Step back when the jar and lid would not fit side by side. Beside text
     // they also need room for the lid to swing across.
     const needed = h * (shift ? 0.92 : 0.78)
-    camera.zoom = Math.min(1, (w * (1 - 2 * shift)) / needed)
+    zoom = Math.min(1, (w * (1 - 2 * shift)) / needed)
+    camera.zoom = zoom * (1 + near)
     camera.setViewOffset(w, h, -shift * w, 0, w, h)
     // Draw now: resizing clears the canvas.
     draw()
@@ -537,7 +556,7 @@ export const createProductScene = async (
       last = performance.now()
       frame = requestAnimationFrame(tick)
     }
-  })
+  }, { rootMargin: options.awake ?? "-1px" })
 
   const dropBed = () =>
     bed.traverse((object) => {
@@ -622,10 +641,12 @@ export const createProductScene = async (
   // Preparing the materials takes seconds on a first visit. Doing it in the
   // background keeps the page scrolling until the first picture is drawn.
   await renderer.compileAsync(scene, camera)
+  await whenStill()
   if (options.signal.aborted) {
     productScene.dispose()
     return
   }
+  fit() // The first picture is ready before anything fades in.
   resize.observe(host)
   seen.observe(host)
   return productScene

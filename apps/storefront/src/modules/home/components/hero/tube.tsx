@@ -1,6 +1,7 @@
 "use client"
 
 import { afterOpening } from "@lib/util/after-opening"
+import { inTurn } from "@lib/util/quiet-moment"
 import { report3dError } from "@lib/util/report-3d-error"
 import { clx } from "@modules/common/components/ui"
 import Image from "next/image"
@@ -78,7 +79,7 @@ export default function Tube() {
     }
     // After the page has settled, so the headline and buttons come first.
     const cancel = afterOpening(() => {
-      start().catch(report3dError) // The still stays.
+      inTurn(start).catch(report3dError) // The still stays.
     }, 300)
 
     return () => {

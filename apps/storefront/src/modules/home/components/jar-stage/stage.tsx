@@ -1,6 +1,8 @@
 "use client"
 
 import { productStill, type ProductModel } from "@lib/content/product-models"
+import { afterOpening } from "@lib/util/after-opening"
+import { AT_CENTRE, inTurn } from "@lib/util/quiet-moment"
 import { report3dError } from "@lib/util/report-3d-error"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { PauseIcon, PlayIcon } from "@modules/common/components/icons"
@@ -60,6 +62,7 @@ export default function Stage({ items }: { items: StageProduct[] }) {
         reducedMotion,
         signal,
         shift: () => (wide.matches ? 0.21 : 0),
+        awake: AT_CENTRE,
       })
       if (!scene) return
       if (signal.aborted) return scene.dispose()
@@ -70,20 +73,25 @@ export default function Stage({ items }: { items: StageProduct[] }) {
       setReady(true)
     }
 
-    // Three.js and the model wait until the section is nearly in view.
+    // Three.js and the model wait until the section is a screen away, and the
+    // hero's scene is built first.
+    let cancel = () => {}
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         near.disconnect()
-        start().catch(report3dError) // The still picture stays.
+        cancel = afterOpening(() => {
+          inTurn(start).catch(report3dError) // The still picture stays.
+        }, 300)
       },
-      { rootMargin: "300px 0px" }
+      { rootMargin: "100% 0px" }
     )
     near.observe(host)
 
     return () => {
       abort.abort()
       near.disconnect()
+      cancel()
       sceneRef.current?.dispose()
       sceneRef.current = undefined
       setReady(false)

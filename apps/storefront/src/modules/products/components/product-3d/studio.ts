@@ -66,25 +66,32 @@ export const studioEnvironment = (renderer: WebGLRenderer) => {
 
 /*
  * Draws with more pixels than the screen has, so labels and edges stay crisp,
- * and gives some back if this device can't keep up.
+ * and gives some back if this device can't keep up. What one scene learns, the
+ * next one starts with.
  */
+let quality = 1
 export const sharpness = (renderer: WebGLRenderer) => {
-  let quality = 1
+  // Asking for shader errors makes the browser wait for the graphics card.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"
   let slow = 0
+  let running = 0
   return {
     fit: (w: number, h: number) => {
-      const wanted = Math.min(Math.max(window.devicePixelRatio * 1.25, 2), 3)
-      const affordable = Math.sqrt(9_000_000 / (w * h))
+      const wanted = Math.min(Math.max(window.devicePixelRatio * 1.25, 1.5), 2.5)
+      const affordable = Math.sqrt(4_000_000 / (w * h))
       const ratio = Math.min(wanted, affordable) * quality
       renderer.setPixelRatio(Math.max(ratio, 1))
       renderer.setSize(w, h)
     },
     /* Call on every drawn frame. True when the size was just lowered. */
     tooSlow: (seconds: number) => {
+      // A page is always busy at first: that says nothing about the device.
+      running += seconds
+      if (running < 2) return false
       slow = Math.max(slow + (seconds > 0.026 ? 1 : -1), 0)
-      if (slow < 24 || quality < 0.5) return false
+      if (slow < 45 || quality < 0.5) return false
       slow = 0
-      quality *= 0.8
+      quality *= 0.7
       return true
     },
   }
