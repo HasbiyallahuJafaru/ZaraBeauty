@@ -1,7 +1,7 @@
 "use client"
 
 import { productStill, type ProductModel } from "@lib/content/product-models"
-import { onSlowConnection } from "@lib/util/slow-connection"
+import { report3dError } from "@lib/util/report-3d-error"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { PauseIcon, PlayIcon } from "@modules/common/components/icons"
 import { clx } from "@modules/common/components/ui"
@@ -43,7 +43,6 @@ export default function Stage({ items }: { items: StageProduct[] }) {
 
   useEffect(() => {
     const host = hostRef.current!
-    if (onSlowConnection()) return
 
     const abort = new AbortController()
     const { signal } = abort
@@ -76,7 +75,7 @@ export default function Stage({ items }: { items: StageProduct[] }) {
       ([entry]) => {
         if (!entry.isIntersecting) return
         near.disconnect()
-        start().catch(() => {}) // The still picture stays.
+        start().catch(report3dError) // The still picture stays.
       },
       { rootMargin: "300px 0px" }
     )

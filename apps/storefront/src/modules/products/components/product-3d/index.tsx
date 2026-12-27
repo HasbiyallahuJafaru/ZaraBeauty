@@ -3,7 +3,6 @@
 import type { ProductModel } from "@lib/content/product-models"
 import dynamic from "next/dynamic"
 import { afterOpening } from "@lib/util/after-opening"
-import { onSlowConnection } from "@lib/util/slow-connection"
 import { useEffect, useRef, useState } from "react"
 
 // Three.js and the model download after the page has settled.
@@ -17,18 +16,14 @@ type Product3DProps = {
 
 /*
  * Sits over the first gallery photo and plays the product's animation. People
- * who prefer less motion, or are on a slow connection, get a button instead.
+ * who prefer less motion get a button instead.
  */
 const Product3D = ({ model, title, size }: Product3DProps) => {
   const [active, setActive] = useState<false | "auto" | "asked">(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (
-      onSlowConnection() ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
     return afterOpening(() => setActive((now) => now || "auto"), 600)
   }, [])
 

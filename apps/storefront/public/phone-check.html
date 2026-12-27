@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Phone check</title>
+<style>
+  body { margin: 0; padding: 24px 20px 60px; font: 17px/1.5 system-ui, sans-serif; color: #2b0a18; background: #fff; }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; }
+  ul { list-style: none; margin: 20px 0; padding: 0; border-top: 1px solid #ecc8d5; }
+  li { padding: 12px 0; border-bottom: 1px solid #ecc8d5; overflow-wrap: anywhere; }
+  b { display: block; }
+  .bad { color: #b3003c; } .good { color: #17693a; }
+  iframe { width: 100%; height: 520px; border: 1px solid #ecc8d5; }
+</style>
+<h1>Phone check</h1>
+<p>Shows what this phone allows the shop to play. Nothing is sent anywhere. Wait for the last line, then take a screenshot.</p>
+<ul id="list"></ul>
+<p>The shop, being tested:</p>
+<iframe id="shop" title="The shop"></iframe>
+<script>
+  const list = document.getElementById("list")
+  const line = (name) => {
+    const li = document.createElement("li"), b = document.createElement("b"), span = document.createElement("span")
+    b.textContent = name; span.textContent = "Checking"; li.append(b, span); list.append(li)
+    return (text, ok) => { span.textContent = text; span.className = ok === undefined ? "" : ok ? "good" : "bad" }
+  }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
+  line("Animations setting")(calm ? "The phone asks websites to stop animations" : "Animations are allowed", !calm)
+  line("Page transition")(document.startViewTransition ? "Supported by this browser" : "Not supported by this browser", !!document.startViewTransition)
+  const gl = document.createElement("canvas").getContext("webgl2")
+  const info = gl && gl.getExtension("WEBGL_debug_renderer_info")
+  line("3D graphics (WebGL 2)")(gl ? "Works. " + gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : "Not available in this browser", !!gl)
+  if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext()
+  const net = navigator.connection
+  line("Connection")(net ? `Data Saver ${net.saveData ? "on" : "off"}, speed ${net.effectiveType}` : "Not reported")
+  line("Browser")(navigator.userAgent)
+  const tube = line("3D tube on the home page")
+  const shop = document.getElementById("shop")
+  shop.src = "/"
+  const from = Date.now()
+  const timer = setInterval(() => {
+    const doc = shop.contentDocument
+    const stage = doc?.querySelector('[data-testid="hero-stage"]')
+    const error = doc?.documentElement.dataset.error3d
+    const secs = Math.round((Date.now() - from) / 1000)
+    if (stage?.dataset.ready === "true") tube(`Started after ${secs} seconds`, true)
+    else if (error) tube(`Failed: ${error}`, false)
+    else if (secs < 45) return tube(`Loading, ${secs} seconds`)
+    else tube("Did not start in 45 seconds", false)
+    clearInterval(timer)
+  }, 500)
+</script>
+</html>

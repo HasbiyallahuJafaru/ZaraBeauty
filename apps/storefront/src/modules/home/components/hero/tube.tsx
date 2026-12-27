@@ -1,7 +1,7 @@
 "use client"
 
 import { afterOpening } from "@lib/util/after-opening"
-import { onSlowConnection } from "@lib/util/slow-connection"
+import { report3dError } from "@lib/util/report-3d-error"
 import { clx } from "@modules/common/components/ui"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
@@ -78,7 +78,7 @@ export default function Tube() {
     }
     // After the page has settled, so the headline and buttons come first.
     const cancel = afterOpening(() => {
-      if (!onSlowConnection()) start().catch(() => {}) // The still stays.
+      start().catch(report3dError) // The still stays.
     }, 300)
 
     return () => {
