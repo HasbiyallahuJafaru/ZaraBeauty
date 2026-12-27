@@ -38,7 +38,9 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
           shippingOptions={shippingOptions}
         />
       )}
-      {props.children}
+      <div id="content" tabIndex={-1} className="outline-none">
+        {props.children}
+      </div>
       <Footer />
     </>
   )

@@ -1,71 +1,27 @@
-"use client"
-
-import React, { useEffect, useActionState } from "react";
-
-import Input from "@modules/common/components/input"
-
-import AccountInfo from "../account-info"
 import { HttpTypes } from "@medusajs/types"
-// import { updateCustomer } from "@lib/data/customer"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
-type MyInformationProps = {
-  customer: HttpTypes.StoreCustomer
-}
-
-const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
-  const [successState, setSuccessState] = React.useState(false)
-
-  // TODO: It seems we don't support updating emails now?
-  const updateCustomerEmail = (
-    _currentState: Record<string, unknown>,
-    _formData: FormData
-  ) => {
-    try {
-      // email: formData.get("email") as string
-      return { success: true, error: null }
-    } catch (error) {
-      return { success: false, error: String(error) }
-    }
-  }
-
-  const [state, formAction] = useActionState(updateCustomerEmail, {
-    error: null as string | null,
-    success: false,
-  })
-
-  const clearState = () => {
-    setSuccessState(false)
-  }
-
-  useEffect(() => {
-    setSuccessState(state.success)
-  }, [state])
-
-  return (
-    <form action={formAction} className="w-full">
-      <AccountInfo
-        label="Email"
-        currentInfo={`${customer.email}`}
-        isSuccess={successState}
-        isError={!!state.error}
-        errorMessage={state.error || undefined}
-        clearState={clearState}
-        data-testid="account-email-editor"
+/* Read-only: the store API has no way for a customer to change their email. */
+const ProfileEmail = ({ customer }: { customer: HttpTypes.StoreCustomer }) => (
+  <div className="py-5" data-testid="account-email-editor">
+    <h2 className="text-[13px] font-semibold text-ink-500">Email</h2>
+    <p
+      className="mt-0.5 break-words text-[15px] font-semibold leading-relaxed text-ink"
+      data-testid="current-info"
+    >
+      {customer.email}
+    </p>
+    <p className="mt-0.5 text-[13px] text-ink-500">
+      You sign in with this address. To change it,{" "}
+      <LocalizedClientLink
+        href="/contact"
+        className="font-semibold text-ink underline underline-offset-4 hover:text-brand-600"
       >
-        <div className="grid grid-cols-1 gap-y-2">
-          <Input
-            label="Email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            defaultValue={customer.email}
-            data-testid="email-input"
-          />
-        </div>
-      </AccountInfo>
-    </form>
-  )
-}
+        contact us
+      </LocalizedClientLink>
+      .
+    </p>
+  </div>
+)
 
 export default ProfileEmail

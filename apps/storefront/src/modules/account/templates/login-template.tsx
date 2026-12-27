@@ -14,7 +14,7 @@ const LoginTemplate = () => {
   const [currentView, setCurrentView] = useState("sign-in")
 
   return (
-    <div className="w-full flex justify-start px-8 py-8">
+    <div className="rounded-lg border border-ink/10 bg-white p-6 small:p-8">
       {currentView === "sign-in" ? (
         <Login setCurrentView={setCurrentView} />
       ) : (

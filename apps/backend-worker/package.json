@@ -1,0 +1,16 @@
+{
+  "name": "@dtc/backend-worker",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Cloudflare Worker that runs the Medusa backend in a container.",
+  "scripts": {
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc --noEmit",
+    "deploy": "wrangler deploy",
+    "logs": "wrangler tail"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

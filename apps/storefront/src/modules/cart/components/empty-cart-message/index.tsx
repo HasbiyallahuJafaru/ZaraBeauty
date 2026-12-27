@@ -1,23 +1,22 @@
-import { Heading, Text } from "@modules/common/components/ui"
-
-import InteractiveLink from "@modules/common/components/interactive-link"
+import { BagIcon } from "@modules/common/components/icons"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 const EmptyCartMessage = () => {
   return (
-    <div className="py-48 px-2 flex flex-col justify-center items-start" data-testid="empty-cart-message">
-      <Heading
-        level="h1"
-        className="flex flex-row text-3xl-regular gap-x-2 items-baseline"
-      >
-        Cart
-      </Heading>
-      <Text className="text-base-regular mt-4 mb-6 max-w-[32rem]">
-        You don&apos;t have anything in your cart. Let&apos;s change that, use
-        the link below to start browsing our products.
-      </Text>
-      <div>
-        <InteractiveLink href="/store">Explore products</InteractiveLink>
-      </div>
+    <div
+      className="mx-auto flex max-w-md flex-col items-center py-16 text-center small:py-24"
+      data-testid="empty-cart-message"
+    >
+      <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-white text-ink shadow-soft">
+        <BagIcon size={28} />
+      </span>
+      <h1 className="zb-display text-[34px] small:text-[38px]">Your bag is empty</h1>
+      <p className="mt-2 text-[15px] text-ink-500">
+        Browse our soap, oil, creams, serum and sun care to get started.
+      </p>
+      <LocalizedClientLink href="/store" className="zb-btn-primary mt-7">
+        Shop all products
+      </LocalizedClientLink>
     </div>
   )
 }

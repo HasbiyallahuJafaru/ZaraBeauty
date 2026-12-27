@@ -20,8 +20,8 @@ const LineItemPrice = ({
   const hasReducedPrice = currentPrice < originalPrice
 
   return (
-    <div className="flex flex-col gap-x-2 text-ui-fg-subtle items-end">
-      <div className="text-left">
+    <div className="flex flex-col items-end gap-x-2">
+      <div className="text-right">
         {hasReducedPrice && (
           <>
             <p>
@@ -29,7 +29,7 @@ const LineItemPrice = ({
                 <span className="text-ui-fg-subtle">Original: </span>
               )}
               <span
-                className="line-through text-ui-fg-muted"
+                className="text-[13px] font-normal text-ink-500 line-through"
                 data-testid="product-original-price"
               >
                 {convertToLocale({
@@ -46,9 +46,7 @@ const LineItemPrice = ({
           </>
         )}
         <span
-          className={clx("text-base-regular", {
-            "text-ui-fg-interactive": hasReducedPrice,
-          })}
+          className={clx(hasReducedPrice && "text-brand-600")}
           data-testid="product-price"
         >
           {convertToLocale({

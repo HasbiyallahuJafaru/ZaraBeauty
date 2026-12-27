@@ -13,14 +13,17 @@ export const convertToLocale = ({
   currency_code,
   minimumFractionDigits,
   maximumFractionDigits,
-  locale = "en-US",
+  locale = "en-NG",
 }: ConvertToLocaleParams) => {
+  // Whole naira amounts read as "₦25,000", not "₦25,000.00".
+  const whole = Number.isInteger(amount)
   return currency_code && !isEmpty(currency_code)
     ? new Intl.NumberFormat(locale, {
         style: "currency",
         currency: currency_code,
-        minimumFractionDigits,
-        maximumFractionDigits,
+        currencyDisplay: "narrowSymbol",
+        minimumFractionDigits: minimumFractionDigits ?? (whole ? 0 : undefined),
+        maximumFractionDigits: maximumFractionDigits ?? (whole ? 0 : undefined),
       }).format(amount)
     : amount.toString()
 }

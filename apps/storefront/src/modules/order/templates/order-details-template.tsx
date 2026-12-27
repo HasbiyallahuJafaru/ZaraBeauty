@@ -1,46 +1,48 @@
-"use client"
-
-import { XMark } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
+import CartTotals from "@modules/common/components/cart-totals"
+import { ChevronRightIcon } from "@modules/common/components/icons"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Help from "@modules/order/components/help"
 import Items from "@modules/order/components/items"
 import OrderDetails from "@modules/order/components/order-details"
-import OrderSummary from "@modules/order/components/order-summary"
+import PaymentDetails from "@modules/order/components/payment-details"
 import ShippingDetails from "@modules/order/components/shipping-details"
-import React from "react"
 
-type OrderDetailsTemplateProps = {
-  order: HttpTypes.StoreOrder
-}
+const OrderDetailsTemplate = ({ order }: { order: HttpTypes.StoreOrder }) => (
+  <div data-testid="order-details-container">
+    <LocalizedClientLink
+      href="/account/orders"
+      className="inline-flex items-center gap-1 text-[14px] font-semibold text-ink-500 hover:text-ink"
+      data-testid="back-to-overview-button"
+    >
+      <ChevronRightIcon size={16} className="rotate-180" /> All orders
+    </LocalizedClientLink>
+    <h1 className="zb-display mt-2 text-[32px] leading-tight">
+      Order #{order.display_id}
+    </h1>
 
-const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
-  order,
-}) => {
-  return (
-    <div className="flex flex-col justify-center gap-y-4">
-      <div className="flex gap-2 justify-between items-center">
-        <h1 className="text-2xl-semi">Order details</h1>
-        <LocalizedClientLink
-          href="/account/orders"
-          className="flex gap-2 items-center text-ui-fg-subtle hover:text-ui-fg-base"
-          data-testid="back-to-overview-button"
-        >
-          <XMark /> Back to overview
-        </LocalizedClientLink>
-      </div>
-      <div
-        className="flex flex-col gap-4 h-full bg-white w-full"
-        data-testid="order-details-container"
-      >
-        <OrderDetails order={order} showStatus />
-        <Items order={order} />
-        <ShippingDetails order={order} />
-        <OrderSummary order={order} />
-        <Help />
-      </div>
+    <div className="mt-5 rounded-md bg-brand-100 p-4 small:p-5">
+      <OrderDetails order={order} showStatus />
     </div>
-  )
-}
+
+    <section className="mt-8">
+      <h2 className="zb-h3">Items</h2>
+      <Items order={order} />
+    </section>
+
+    <div className="mt-4 grid grid-cols-1 gap-8 border-t border-ink/10 pt-6 medium:grid-cols-2 medium:gap-10">
+      <section className="min-w-0">
+        <h2 className="zb-h3">Delivery</h2>
+        <ShippingDetails order={order} />
+      </section>
+      <section className="flex min-w-0 flex-col gap-5">
+        <h2 className="zb-h3">Summary</h2>
+        <CartTotals totals={order} />
+        <PaymentDetails order={order} />
+        <Help />
+      </section>
+    </div>
+  </div>
+)
 
 export default OrderDetailsTemplate

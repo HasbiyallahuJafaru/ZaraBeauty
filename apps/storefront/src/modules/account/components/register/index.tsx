@@ -17,19 +17,16 @@ const Register = ({ setCurrentView }: Props) => {
 
   return (
     <div
-      className="max-w-sm flex flex-col items-center"
+      className="flex w-full flex-col"
       data-testid="register-page"
     >
-      <h1 className="text-large-semi uppercase mb-6">
-        Become a Medusa Store Member
-      </h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-4">
-        Create your Medusa Store Member profile, and get access to an enhanced
-        shopping experience.
+      <h1 className="zb-display text-[34px]">Create an account</h1>
+      <p className="mt-1 mb-6 text-[15px] text-ink-500">
+        Save your delivery details, track orders and reorder your favourites.
       </p>
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-4 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
+          className="mb-6 w-full rounded-md border border-brand-200 bg-brand-100 p-4 text-[14px] text-ink"
           data-testid="register-verification-message"
         >
           We sent a verification link to <strong>{message.email}</strong>.
@@ -37,7 +34,7 @@ const Register = ({ setCurrentView }: Props) => {
         </div>
       )}
       <form className="w-full flex flex-col" action={formAction}>
-        <div className="flex flex-col w-full gap-y-2">
+        <div className="flex w-full flex-col gap-y-3">
           <Input
             label="First name"
             name="first_name"
@@ -80,36 +77,37 @@ const Register = ({ setCurrentView }: Props) => {
           error={message?.state === "error" ? message.error : null}
           data-testid="register-error"
         />
-        <span className="text-center text-ui-fg-base text-small-regular mt-6">
-          By creating an account, you agree to Medusa Store&apos;s{" "}
+        <span className="mt-6 text-center text-[14px] text-ink-500">
+          By creating an account, you agree to our{" "}
           <LocalizedClientLink
-            href="/content/privacy-policy"
-            className="underline"
+            href="/terms"
+            className="underline underline-offset-4 hover:text-brand-600"
           >
-            Privacy Policy
-          </LocalizedClientLink>{" "}
-          and{" "}
-          <LocalizedClientLink
-            href="/content/terms-of-use"
-            className="underline"
-          >
-            Terms of Use
+            terms
           </LocalizedClientLink>
+          . Our{" "}
+          <LocalizedClientLink
+            href="/privacy"
+            className="underline underline-offset-4 hover:text-brand-600"
+          >
+            privacy policy
+          </LocalizedClientLink>{" "}
+          explains how we use your details
           .
         </span>
         <SubmitButton className="w-full mt-6" data-testid="register-button">
-          Join
+          Create account
         </SubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Already a member?{" "}
+      <span className="mt-6 text-center text-[14px] text-ink-500">
+        Already have an account?{" "}
         <button
+          type="button"
           onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}
-          className="underline"
+          className="zb-text-btn"
         >
           Sign in
         </button>
-        .
       </span>
     </div>
   )

@@ -1,62 +1,76 @@
+import { formatDate } from "@lib/util/format-date"
+import { orderStatusLabel, paymentStatusLabel } from "@lib/util/order-status"
 import { HttpTypes } from "@medusajs/types"
-import { Text } from "@modules/common/components/ui"
+import { clx } from "@modules/common/components/ui"
 
-type OrderDetailsProps = {
+const Fact = ({
+  label,
+  value,
+  testId,
+}: {
+  label: string
+  value: React.ReactNode
+  testId: string
+}) => (
+  <div className="min-w-0">
+    <dt className="text-[13px] font-semibold text-ink-500">{label}</dt>
+    <dd
+      className="zb-num break-words text-[15px] font-bold text-ink"
+      data-testid={testId}
+    >
+      {value}
+    </dd>
+  </div>
+)
+
+/* Order number, date, email, and (in the account) where the order is up to. */
+const OrderDetails = ({
+  order,
+  showStatus,
+}: {
   order: HttpTypes.StoreOrder
   showStatus?: boolean
-}
-
-const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
-  const formatStatus = (str: string) => {
-    const formatted = str.split("_").join(" ")
-
-    return formatted.slice(0, 1).toUpperCase() + formatted.slice(1)
-  }
+}) => {
+  const payment = paymentStatusLabel(order.payment_status)
 
   return (
-    <div>
-      <Text>
-        We have sent the order confirmation details to{" "}
-        <span
-          className="text-ui-fg-medium-plus font-semibold"
-          data-testid="order-email"
-        >
-          {order.email}
-        </span>
-        .
-      </Text>
-      <Text className="mt-2">
-        Order date:{" "}
-        <span data-testid="order-date">
-          {new Date(order.created_at).toDateString()}
-        </span>
-      </Text>
-      <Text className="mt-2 text-ui-fg-interactive">
-        Order number: <span data-testid="order-id">{order.display_id}</span>
-      </Text>
-
-      <div className="flex items-center text-compact-small gap-x-4 mt-4">
-        {showStatus && (
-          <>
-            <Text>
-              Order status:{" "}
-              <span className="text-ui-fg-subtle " data-testid="order-status">
-                {formatStatus(order.fulfillment_status)}
-              </span>
-            </Text>
-            <Text>
-              Payment status:{" "}
-              <span
-                className="text-ui-fg-subtle "
-                sata-testid="order-payment-status"
-              >
-                {formatStatus(order.payment_status)}
-              </span>
-            </Text>
-          </>
-        )}
-      </div>
-    </div>
+    <dl
+      className={clx(
+        "grid grid-cols-2 gap-x-6 gap-y-4",
+        showStatus ? "medium:grid-cols-4" : "small:grid-cols-3"
+      )}
+    >
+      <Fact
+        label="Order number"
+        value={`#${order.display_id}`}
+        testId="order-id"
+      />
+      <Fact
+        label="Date"
+        value={formatDate(order.created_at)}
+        testId="order-date"
+      />
+      {showStatus ? (
+        <>
+          <Fact
+            label="Order status"
+            value={orderStatusLabel(order)}
+            testId="order-status"
+          />
+          {payment && (
+            <Fact
+              label="Payment"
+              value={payment}
+              testId="order-payment-status"
+            />
+          )}
+        </>
+      ) : (
+        <div className="col-span-2 min-w-0 small:col-span-1">
+          <Fact label="Email" value={order.email} testId="order-email" />
+        </div>
+      )}
+    </dl>
   )
 }
 

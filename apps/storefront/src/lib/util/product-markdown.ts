@@ -30,9 +30,10 @@ export const renderProductMarkdown = ({
           ? "free"
           : convertToLocale({ amount: policies.shippingRate, currency_code: currency })
       }, ships in ${formatDayRange(policies.handlingDays)} business days, delivery ${formatDayRange(policies.transitDays)} business days
-- Returns: within ${policies.returnWindowDays} days of delivery, ${
+- Change-of-mind returns: sealed and unopened, within ${policies.returnWindowDays} days of delivery, ${
         policies.freeReturns ? "free return shipping" : "return shipping paid by the customer"
-      }`
+      }
+- Faulty, damaged or wrong items: covered separately, opened or not. See the return policy`
     : ""
 
   const variants = getPricedVariants(product)
@@ -70,7 +71,7 @@ ${variantRows.join("\n")}
 
 - [Shipping information](${base}/shipping)
 - [Return policy](${base}/returns)
-- [Terms of service](${base}/terms)
+- [Terms and conditions](${base}/terms)
 - [Privacy policy](${base}/privacy)
 - [Contact](${base}/contact)
 `

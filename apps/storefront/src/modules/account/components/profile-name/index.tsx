@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useActionState } from "react";
+import React, { useEffect, useActionState } from "react"
 
 import Input from "@modules/common/components/input"
 
@@ -46,20 +46,24 @@ const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
   }, [state])
 
   return (
-    <form action={formAction} className="w-full overflow-visible">
+    <form action={formAction} className="w-full">
       <AccountInfo
         label="Name"
-        currentInfo={`${customer.first_name} ${customer.last_name}`}
+        currentInfo={
+          [customer.first_name, customer.last_name].filter(Boolean).join(" ") ||
+          "Not added yet"
+        }
         isSuccess={successState}
         isError={!!state?.error}
         clearState={clearState}
         data-testid="account-name-editor"
       >
-        <div className="grid grid-cols-2 gap-x-4">
+        <div className="grid grid-cols-1 gap-3 xsmall:grid-cols-2">
           <Input
             label="First name"
             name="first_name"
             required
+            autoComplete="given-name"
             defaultValue={customer.first_name ?? ""}
             data-testid="first-name-input"
           />
@@ -67,6 +71,7 @@ const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
             label="Last name"
             name="last_name"
             required
+            autoComplete="family-name"
             defaultValue={customer.last_name ?? ""}
             data-testid="last-name-input"
           />

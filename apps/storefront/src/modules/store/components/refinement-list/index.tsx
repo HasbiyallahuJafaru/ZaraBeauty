@@ -1,83 +1,45 @@
 "use client"
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useMemo } from "react"
 
-import {
-  OPTION_VALUE_QUERY_KEY,
-  parseOptionValueIds,
-} from "@lib/util/product-option-filters"
-import OptionsPicker from "./options-picker"
-import SortProducts, { SortOptions } from "./sort-products"
+import { SortOptions, sortOptions } from "./sort-products"
 
-type RefinementListProps = {
-  sortBy: SortOptions
-  search?: boolean
-  hideOptionsPicker?: boolean
-  "data-testid"?: string
-}
-
-const RefinementList = ({
+/* Sort dropdown for product listings. Changing it resets to page 1. */
+const SortSelect = ({
   sortBy,
-  hideOptionsPicker = false,
   "data-testid": dataTestId,
-}: RefinementListProps) => {
+}: {
+  sortBy: SortOptions
+  "data-testid"?: string
+}) => {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const updateQueryParams = useCallback(
-    (updater: (params: URLSearchParams) => void) => {
-      const params = new URLSearchParams(searchParams.toString())
-      updater(params)
-
-      params.delete("page")
-
-      const queryString = params.toString()
-      const currentQuery = searchParams.toString()
-      const nextPath = queryString ? `${pathname}?${queryString}` : pathname
-      const currentPath = currentQuery
-        ? `${pathname}?${currentQuery}`
-        : pathname
-
-      if (nextPath !== currentPath) {
-        router.push(nextPath)
-      }
-    },
-    [pathname, router, searchParams]
-  )
-
-  const setQueryParams = (name: string, value: string) =>
-    updateQueryParams((params) => params.set(name, value))
-
-  const selectedOptionValueIds = useMemo(
-    () => parseOptionValueIds(searchParams),
-    [searchParams]
-  )
-
-  const setOptionValueIds = (valueIds: string[]) =>
-    updateQueryParams((params) => {
-      params.delete(OPTION_VALUE_QUERY_KEY)
-      valueIds.forEach((valueId) =>
-        params.append(OPTION_VALUE_QUERY_KEY, valueId)
-      )
-    })
+  const onChange = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set("sortBy", value)
+    params.delete("page")
+    router.push(`${pathname}?${params.toString()}`)
+  }
 
   return (
-    <div className="flex flex-col gap-12 py-4 mb-8 small:px-0 pl-6 small:min-w-[250px] small:ml-[1.675rem]">
-      <SortProducts
-        sortBy={sortBy}
-        setQueryParams={setQueryParams}
+    <label className="flex shrink-0 items-center gap-3 text-[13px] font-semibold text-ink">
+      <span className="text-ink-500">Sort by</span>
+      <select
+        value={sortBy}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-9 rounded-md border border-ink/15 bg-white pl-3 pr-8 text-[13px] font-semibold text-ink hover:border-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200"
         data-testid={dataTestId}
-      />
-      {!hideOptionsPicker && (
-        <OptionsPicker
-          selectedValueIds={selectedOptionValueIds}
-          setOptionValueIds={setOptionValueIds}
-        />
-      )}
-    </div>
+      >
+        {sortOptions.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }
 
-export default RefinementList
+export default SortSelect

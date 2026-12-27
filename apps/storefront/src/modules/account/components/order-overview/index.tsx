@@ -1,43 +1,38 @@
-"use client"
-
-import { Button } from "@modules/common/components/ui"
-
-import OrderCard from "../order-card"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
+import { BagIcon } from "@modules/common/components/icons"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import OrderCard from "../order-card"
 
 const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
-  if (orders?.length) {
+  if (orders.length) {
     return (
-      <div className="flex flex-col gap-y-8 w-full">
-        {orders.map((o) => (
-          <div
-            key={o.id}
-            className="border-b border-gray-200 pb-6 last:pb-0 last:border-none"
-          >
-            <OrderCard order={o} />
-          </div>
+      <ul className="flex flex-col gap-4">
+        {orders.map((order) => (
+          <OrderCard key={order.id} order={order} />
         ))}
-      </div>
+      </ul>
     )
   }
 
   return (
     <div
-      className="w-full flex flex-col items-center gap-y-4"
+      className="flex flex-col items-center rounded-md border border-dashed border-ink/20 px-6 py-12 text-center"
       data-testid="no-orders-container"
     >
-      <h2 className="text-large-semi">Nothing to see here</h2>
-      <p className="text-base-regular">
-        You don&apos;t have any orders yet, let us change that {":)"}
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-ink">
+        <BagIcon size={24} />
+      </span>
+      <h2 className="zb-h3 mt-4">No orders yet</h2>
+      <p className="mt-1 text-[15px] text-ink-500">
+        When you place an order, you can follow it here.
       </p>
-      <div className="mt-4">
-        <LocalizedClientLink href="/" passHref>
-          <Button data-testid="continue-shopping-button">
-            Continue shopping
-          </Button>
-        </LocalizedClientLink>
-      </div>
+      <LocalizedClientLink
+        href="/store"
+        className="zb-btn-primary mt-5"
+        data-testid="continue-shopping-button"
+      >
+        Shop all products
+      </LocalizedClientLink>
     </div>
   )
 }

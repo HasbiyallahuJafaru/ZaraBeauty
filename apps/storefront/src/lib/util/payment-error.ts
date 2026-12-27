@@ -1,21 +1,9 @@
-import type { StripeError } from "@stripe/stripe-js"
-
-const GENERIC_PAYMENT_ERROR =
-  "We couldn't process your payment. Please try again or use a different payment method."
-
-// Only card and validation errors are meant for customers, others describe our setup, so they're logged instead.
-export const getPaymentErrorMessage = (error?: Partial<StripeError> | null) => {
-  if (!error) {
-    return null
-  }
-
-  if (
-    (error.type === "card_error" || error.type === "validation_error") &&
-    error.message
-  ) {
-    return error.message
-  }
-
-  console.error("Payment failed", error)
-  return GENERIC_PAYMENT_ERROR
+export const PAYMENT_ERRORS: Record<string, string> = {
+  payment_failed:
+    "We couldn't confirm your payment, so no order was placed. If you cancelled, you can try again or choose another payment method.",
+  order_failed:
+    "Something went wrong while confirming your order. If you were charged, please contact us with your payment reference and we'll sort it out.",
 }
+
+export const getPaymentErrorMessage = (code?: string | null) =>
+  code ? PAYMENT_ERRORS[code] ?? null : null

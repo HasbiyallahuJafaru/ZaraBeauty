@@ -1,39 +1,92 @@
+"use client"
+
 import { HttpTypes } from "@medusajs/types"
-import { Container } from "@modules/common/components/ui"
+import { LogoMark } from "@modules/common/components/brand"
+import { clx } from "@modules/common/components/ui"
 import Image from "next/image"
+import { useRef, useState, type ReactNode } from "react"
 
 type ImageGalleryProps = {
   images: HttpTypes.StoreProductImage[]
+  /* Shown when the product has no images of its own (stock stand-in). */
+  fallback?: string
+  title?: string
+  /* Drawn over the first image, e.g. the 3D view. */
+  overlay?: ReactNode
 }
 
-const ImageGallery = ({ images }: ImageGalleryProps) => {
-  return (
-    <div className="flex items-start relative">
-      <div className="flex flex-col flex-1 small:mx-16 gap-y-4">
-        {images.map((image, index) => {
-          return (
-            <Container
-              key={image.id}
-              className="relative aspect-[29/34] w-full overflow-hidden bg-ui-bg-subtle"
-              id={image.id}
-            >
-              {!!image.url && (
-                <Image
-                  src={image.url}
-                  priority={index <= 2 ? true : false}
-                  className="absolute inset-0 rounded-rounded"
-                  alt={`Product image ${index + 1}`}
-                  fill
-                  sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
-                  style={{
-                    objectFit: "cover",
-                  }}
-                />
-              )}
-            </Container>
-          )
-        })}
+/*
+ * Phones: a swipeable strip with a counter (the next image peeks in).
+ * Desktop: the first image in the arch frame, the rest in a two-up grid.
+ */
+const ImageGallery = ({ images: own, fallback, title = "Product", overlay }: ImageGalleryProps) => {
+  const images: HttpTypes.StoreProductImage[] =
+    own.length || !fallback
+      ? own
+      : [{ id: "stock", url: fallback } as HttpTypes.StoreProductImage]
+  const stripRef = useRef<HTMLDivElement>(null)
+  const [current, setCurrent] = useState(0)
+
+  const onScroll = () => {
+    const strip = stripRef.current
+    if (!strip || !strip.firstElementChild) return
+    const width = (strip.firstElementChild as HTMLElement).offsetWidth
+    setCurrent(Math.round(strip.scrollLeft / Math.max(width, 1)))
+  }
+
+  if (images.length === 0) {
+    return (
+      <div className="relative flex aspect-square flex-col items-center justify-center gap-4 overflow-hidden rounded-lg bg-petal-100 text-ink-400">
+        <LogoMark className="h-20 w-20 opacity-80" />
+        <span className="text-[14px] font-medium">
+          Photo coming soon
+        </span>
       </div>
+    )
+  }
+
+  return (
+    <div className="relative">
+      <div
+        ref={stripRef}
+        onScroll={onScroll}
+        className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 small:mx-0 small:grid small:grid-cols-2 small:gap-4 small:overflow-visible small:px-0"
+      >
+        {images.map((image, index) => (
+          <div
+            key={image.id}
+            id={image.id}
+            className={clx(
+              "relative aspect-square w-[86%] shrink-0 snap-center overflow-hidden rounded-lg bg-petal-100 small:w-auto",
+              index === 0 && "small:col-span-2",
+              images.length === 1 && "w-full small:aspect-[4/5]"
+            )}
+          >
+            {!!image.url && (
+              <Image
+                src={image.url}
+                priority={index === 0}
+                className={clx("object-cover", index === 0 && "zb-settle")}
+                alt={`${title}, image ${index + 1} of ${images.length}`}
+                fill
+                sizes={
+                  index === 0
+                    ? "(max-width: 1024px) 86vw, 720px"
+                    : "(max-width: 1024px) 86vw, 360px"
+                }
+              />
+            )}
+            {index === 0 && overlay}
+          </div>
+        ))}
+      </div>
+
+      {images.length > 1 && (
+        <p
+          className="zb-num mt-3 text-center text-[13px] font-bold text-ink-400 small:hidden">
+          {Math.min(current + 1, images.length)} / {images.length}
+        </p>
+      )}
     </div>
   )
 }

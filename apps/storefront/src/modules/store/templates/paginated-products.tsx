@@ -1,6 +1,7 @@
 import { listProductsWithSort } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { OptionValueIds } from "@lib/util/product-option-filters"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ProductPreview from "@modules/products/components/product-preview"
 import { Pagination } from "@modules/store/components/pagination"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -70,16 +71,33 @@ export default async function PaginatedProducts({
 
   const totalPages = Math.ceil(count / PRODUCT_LIMIT)
 
+  if (!products.length) {
+    return (
+      <div className="py-16 text-center" data-testid="no-products">
+        <p className="text-[17px] font-bold text-ink">No products here yet</p>
+        <p className="mt-1 text-[14px] text-ink-500">
+          Browse everything we carry instead.
+        </p>
+        <LocalizedClientLink href="/store" className="zb-btn-primary mt-6">
+          Shop all
+        </LocalizedClientLink>
+      </div>
+    )
+  }
+
   return (
     <>
+      <p className="zb-num mb-5 text-[13px] font-semibold text-ink-500">
+        {count} {count === 1 ? "product" : "products"}
+      </p>
       <ul
-        className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+        className="grid w-full grid-cols-2 gap-x-3 gap-y-10 xsmall:gap-x-5 small:grid-cols-3 small:gap-x-6 small:gap-y-14"
         data-testid="products-list"
       >
         {products.map((p) => {
           return (
             <li key={p.id}>
-              <ProductPreview product={p} region={region} />
+              <ProductPreview product={p} region={region} isFeatured />
             </li>
           )
         })}

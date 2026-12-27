@@ -1,215 +1,158 @@
-import { listCategories } from "@lib/data/categories";
-import { listCollections } from "@lib/data/collections";
-import { Text, clx } from "@modules/common/components/ui";
+import { listCategories } from "@lib/data/categories"
+import { brand, whatsappLink } from "@lib/util/brand"
+import { Wordmark } from "@modules/common/components/brand"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import CookieSettingsButton from "@modules/layout/components/cookie-notice/settings-button"
 
-import LocalizedClientLink from "@modules/common/components/localized-client-link";
-import MedusaCTA from "@modules/layout/components/medusa-cta";
+const help = [
+  { label: "Delivery", href: "/shipping" },
+  { label: "Returns", href: "/returns" },
+  { label: "Contact us", href: "/contact" },
+]
 
 export default async function Footer() {
-  const [{ collections }, productCategories] = await Promise.all([
-    listCollections({ fields: "id,handle,title" }),
-    listCategories({
-      fields:
-        "id,name,handle,parent_category_id,category_children.id,category_children.name,category_children.handle",
-    }),
-  ]);
+  const categories = await listCategories({
+    fields: "id,name,handle,parent_category_id",
+  }).catch(() => [])
+
+  const topCategories = (categories ?? [])
+    .filter((c) => !c.parent_category_id)
+    .slice(0, 6)
+  const wa = whatsappLink("Hi Zarah Beauty, I have a question about")
+  const instagram = brand.instagram.replace(/^@/, "")
 
   return (
-    <footer className="border-t border-ui-border-base w-full">
-      <div className="content-container flex flex-col w-full">
-        <div className="flex flex-col gap-y-6 xsmall:flex-row items-start justify-between py-40">
-          <div>
-            <LocalizedClientLink
-              href="/"
-              className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
-            >
-              Medusa Store
-            </LocalizedClientLink>
-          </div>
-          <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
-            {productCategories && productCategories?.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Categories
-                </span>
-                <ul
-                  className="grid grid-cols-1 gap-2"
-                  data-testid="footer-categories"
+    <footer className="zb-footer bg-blush text-ink">
+      <div className="content-container pt-16 small:pt-24">
+        <div className="grid gap-12 small:grid-cols-12 small:gap-10">
+          <div className="flex flex-col items-start small:col-span-5">
+            <Wordmark className="!h-[84px] small:!h-[104px]" />
+            {/* COPY: Review before shipping */}
+            <p className="mt-6 max-w-[30ch] text-[17px] leading-relaxed small:text-[18px]">
+              Quality skincare from our clinic and spa, carefully prepared.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              {wa ? (
+                <a href={wa} target="_blank" rel="noreferrer" className="zb-btn-primary">
+                  Chat on WhatsApp
+                </a>
+              ) : (
+                <LocalizedClientLink href="/contact" className="zb-btn-primary">
+                  Talk to us
+                </LocalizedClientLink>
+              )}
+              {instagram && (
+                <a
+                  href={`https://instagram.com/${instagram}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="zb-btn-light"
                 >
-                  {productCategories?.slice(0, 6).map((c) => {
-                    if (c.parent_category_id) {
-                      return;
-                    }
-
-                    const children =
-                      c.category_children?.map((child) => ({
-                        name: child.name,
-                        handle: child.handle,
-                        id: child.id,
-                      })) || null;
-
-                    return (
-                      <li
-                        className="flex flex-col gap-2 text-ui-fg-subtle txt-small"
-                        key={c.id}
-                      >
-                        <LocalizedClientLink
-                          className={clx(
-                            "hover:text-ui-fg-base",
-                            children && "txt-small-plus"
-                          )}
-                          href={`/categories/${c.handle}`}
-                          data-testid="category-link"
-                        >
-                          {c.name}
-                        </LocalizedClientLink>
-                        {children && (
-                          <ul className="grid grid-cols-1 ml-3 gap-2">
-                            {children &&
-                              children.map((child) => (
-                                <li key={child.id}>
-                                  <LocalizedClientLink
-                                    className="hover:text-ui-fg-base"
-                                    href={`/categories/${child.handle}`}
-                                    data-testid="category-link"
-                                  >
-                                    {child.name}
-                                  </LocalizedClientLink>
-                                </li>
-                              ))}
-                          </ul>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-            {collections && collections.length > 0 && (
-              <div className="flex flex-col gap-y-2">
-                <span className="txt-small-plus txt-ui-fg-base">
-                  Collections
-                </span>
-                <ul
-                  className={clx(
-                    "grid grid-cols-1 gap-2 text-ui-fg-subtle txt-small",
-                    {
-                      "grid-cols-2": (collections?.length || 0) > 3,
-                    }
-                  )}
-                >
-                  {collections?.slice(0, 6).map((c) => (
-                    <li key={c.id}>
-                      <LocalizedClientLink
-                        className="hover:text-ui-fg-base"
-                        href={`/collections/${c.handle}`}
-                      >
-                        {c.title}
-                      </LocalizedClientLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <div className="flex flex-col gap-y-2">
-              <span className="txt-small-plus txt-ui-fg-base">
-                Customer service
-              </span>
-              <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/shipping"
-                  >
-                    Shipping information
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/returns"
-                  >
-                    Return policy
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/terms"
-                  >
-                    Terms of service
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/privacy"
-                  >
-                    Privacy policy
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/contact"
-                  >
-                    Contact
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/search"
-                  >
-                    Search
-                  </LocalizedClientLink>
-                </li>
-              </ul>
-            </div>
-            <div className="flex flex-col gap-y-2">
-              <span className="txt-small-plus txt-ui-fg-base">Medusa</span>
-              <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
-                <li>
-                  <a
-                    href="https://github.com/medusajs"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ui-fg-base"
-                  >
-                    GitHub
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://docs.medusajs.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ui-fg-base"
-                  >
-                    Documentation
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://github.com/medusajs/dtc-starter"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-ui-fg-base"
-                  >
-                    Source code
-                  </a>
-                </li>
-              </ul>
+                  Instagram
+                </a>
+              )}
             </div>
           </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 xsmall:grid-cols-3 small:col-span-7 small:pt-3">
+            <FooterColumn title="Shop" className="row-span-2 xsmall:row-span-1">
+              <FooterLink href="/store">Shop all</FooterLink>
+              {topCategories.map((c) => (
+                <FooterLink key={c.id} href={`/categories/${c.handle}`}>
+                  {c.name}
+                </FooterLink>
+              ))}
+            </FooterColumn>
+
+            <FooterColumn title="Help">
+              {help.map((l) => (
+                <FooterLink key={l.href} href={l.href}>
+                  {l.label}
+                </FooterLink>
+              ))}
+            </FooterColumn>
+
+            <FooterColumn title="Clinic">
+              <FooterLink href="/treatments">Treatments</FooterLink>
+              <FooterLink href="/contact">Book a consultation</FooterLink>
+              {brand.address && <li className="pt-2">{brand.address}</li>}
+              {brand.hours && <li>{brand.hours}</li>}
+              {brand.phone && (
+                <li>
+                  <a href={`tel:${brand.phone.replace(/\s/g, "")}`} className={linkClass}>
+                    {brand.phone}
+                  </a>
+                </li>
+              )}
+              {brand.email && (
+                <li className="break-words">
+                  <a href={`mailto:${brand.email}`} className={linkClass}>
+                    {brand.email}
+                  </a>
+                </li>
+              )}
+            </FooterColumn>
+          </div>
         </div>
-        <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
-          <Text className="txt-compact-small">
-            © {new Date().getFullYear()} Medusa Store. All rights reserved.
-          </Text>
-          <MedusaCTA />
+
+        <div className="mt-14 flex flex-col gap-5 text-[14px] small:mt-20 small:flex-row small:items-end small:justify-between small:gap-16">
+          {/* COPY: Review before shipping */}
+          <p className="max-w-[62ch] leading-relaxed text-ink-500">
+            Our products are not intended to diagnose, treat, cure or prevent
+            any disease. Speak to your doctor if you are pregnant, nursing or
+            on medication.
+          </p>
+          <ul className="flex shrink-0 flex-wrap gap-x-6 gap-y-1">
+            <FooterLink href="/terms">Terms</FooterLink>
+            <FooterLink href="/privacy">Privacy</FooterLink>
+            <li>
+              <CookieSettingsButton className={linkClass} />
+            </li>
+          </ul>
         </div>
+        <p className="mt-5 text-[14px] text-ink-500">
+          © {new Date().getFullYear()} {brand.name}
+        </p>
       </div>
+
+      {/* The name signs off the page, cut by its bottom edge. */}
+      <p aria-hidden="true" className="zb-footer-name">
+        Zarah Beauty
+      </p>
     </footer>
-  );
+  )
 }
+
+const linkClass =
+  "inline-block py-1 underline-offset-4 transition-colors hover:text-brand-600 hover:underline"
+
+const FooterColumn = ({
+  title,
+  className,
+  children,
+}: {
+  title: string
+  className?: string
+  children: React.ReactNode
+}) => (
+  <div className={className}>
+    <h2 className="font-display text-[26px] font-semibold leading-tight">
+      {title}
+    </h2>
+    <ul className="mt-3 flex flex-col gap-1 text-[16px]">{children}</ul>
+  </div>
+)
+
+const FooterLink = ({
+  href,
+  children,
+}: {
+  href: string
+  children: React.ReactNode
+}) => (
+  <li>
+    <LocalizedClientLink href={href} className={linkClass}>
+      {children}
+    </LocalizedClientLink>
+  </li>
+)

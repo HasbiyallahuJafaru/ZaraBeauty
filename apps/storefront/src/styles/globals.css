@@ -2,6 +2,933 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+/*
+ * Zarah Beauty theme. The Medusa UI preset reads its colours from these CSS
+ * variables, so overriding them re-themes every page that uses `ui-*` classes.
+ * The selector is more specific than the preset's `:root` on purpose.
+ */
+html[data-mode="light"] {
+  --zb-petal: #fcf3f3;
+  --zb-petal-deep: #fbeaeb;
+  --zb-brand: #da0452;
+  --zb-brand-soft: #fde6ee;
+  --zb-blush: #fbe1e9;
+  --zb-ink: #1a1216;
+  --zb-ink-soft: #5c5056;
+
+  --bg-base: #ffffff;
+  --bg-base-hover: #fcf3f3;
+  --bg-base-pressed: #fbeaeb;
+  --bg-subtle: #fcf3f3;
+  --bg-subtle-hover: #fbeaeb;
+  --bg-subtle-pressed: #f3d6dc;
+  --bg-component: #fcf3f3;
+  --bg-component-hover: #fbeaeb;
+  --bg-field: #ffffff;
+  --bg-field-hover: #fcf3f3;
+  --bg-interactive: #1a1216;
+  --bg-highlight: #fde6ee;
+  --bg-highlight-hover: #facddc;
+
+  --fg-base: #1a1216;
+  --fg-subtle: #5c5056;
+  --fg-muted: #76686e;
+  --fg-disabled: #b3a6ab;
+  --fg-interactive: #c20349;
+  --fg-interactive-hover: #1a1216;
+  --fg-on-color: #fffafb;
+  --fg-on-inverted: #fffafb;
+
+  --border-base: #f3d6dc;
+  --border-strong: #e3bcc7;
+  --border-interactive: #da0452;
+
+  --button-inverted: #1a1216;
+  --button-inverted-hover: #372c31;
+  --button-inverted-pressed: #0e0b0e;
+  --button-neutral: #fffafb;
+  --button-neutral-hover: #fcf3f3;
+  --button-neutral-pressed: #fbeaeb;
+
+  --borders-interactive-with-active: 0px 0px 0px 1px #da0452,
+    0px 0px 0px 4px rgba(218, 4, 82, 0.25);
+
+  color-scheme: light;
+}
+
+html {
+  background: #ffffff;
+  color: var(--zb-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply font-sans antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.zb-skip {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 80;
+  transform: translateY(-200%);
+  border-radius: 14px 4px 14px 4px;
+  background: var(--zb-ink);
+  color: var(--zb-petal);
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.zb-skip:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid var(--zb-brand);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--zb-brand);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zb-rise {
+    animation: zb-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .zb-rise-2 {
+    animation-delay: 0.12s;
+  }
+  .zb-rise-3 {
+    animation-delay: 0.22s;
+  }
+  .zb-rise-4 {
+    animation-delay: 0.32s;
+  }
+  .zb-rise-5 {
+    animation-delay: 0.46s;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero and gallery images settle into their frame. Transform only, so the
+     image still paints at once and LCP is unaffected. */
+  .zb-settle {
+    animation: zb-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+}
+
+/*
+ * Home hero: a poster in two colours. The headline crosses the line between them
+ * and changes colour there (a second copy lives in the blush half), and the tube
+ * stands in front of it all.
+ *
+ * --h is the height of the 3D picture and --floor where the wall meets the floor
+ * in it (fixed by the camera in hero-scene.ts). --seam is where pink meets blush.
+ * --scroll runs from 0 to 1 as the hero scrolls away.
+ */
+.zb-hero {
+  --scroll: 0;
+  /* "WITHOUT", the longest word, is 3.1 em wide. Short screens get smaller type,
+     so the buttons stay on the first screen. */
+  --type: max(76px, min(calc((100vw - 32px) / 3.12), calc((100svh - 236px) / 4.85)));
+  --h: calc(var(--type) * 4.05);
+  --stage-top: calc(var(--type) * 0.8);
+  --floor: calc(var(--stage-top) + var(--h) * 0.757);
+  --edge: 16px;
+  --title-top: 18px;
+  /* Cuts through LIMITS, and climbs over the headline as the page scrolls. */
+  --seam: calc(var(--title-top) + var(--type) * (2 - var(--scroll) * 1.9));
+  --tube-x: max(calc(var(--type) * 1.98), 58vw);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-top: calc(var(--stage-top) + var(--h));
+  background: #a80340;
+}
+.zb-hero-pink,
+.zb-hero-blush,
+.zb-hero-leaves {
+  position: absolute;
+  inset: 0;
+}
+.zb-hero-pink {
+  background: radial-gradient(110% 50% at 30% 12%, #f7287a, #da0452 55%, #bd0247);
+}
+/* A slow light that crosses the pink wall. */
+.zb-hero-light {
+  position: absolute;
+  inset: -20% -40%;
+  background: radial-gradient(28% 34% at 50% 38%, rgb(255 128 176 / 0.75), transparent);
+}
+.zb-hero-blush {
+  bottom: auto;
+  height: calc(var(--stage-top) + var(--h));
+  clip-path: polygon(
+    0 calc(var(--seam) + var(--type) * 0.2),
+    100% calc(var(--seam) - var(--type) * 0.2),
+    100% 100%,
+    0 100%
+  );
+  background:
+    linear-gradient(#f3b0c8, #f3b0c8) 0 100% / 100% calc(var(--h) * 0.243) no-repeat,
+    radial-gradient(70% 60% at 62% 56%, #fff5f8, #fce1ea 60%, #f8cddc);
+}
+/* Behind the letters, so they stay clean. */
+.zb-hero-leaves {
+  bottom: auto;
+  height: var(--floor);
+  overflow: hidden;
+}
+.zb-hero-leaves::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background: url("/products-3d/leaf-shadow.webp") 50% 0 / cover;
+  opacity: 0.34;
+  transform-origin: 20% -10%;
+  will-change: transform;
+}
+.zb-hero-title {
+  position: absolute;
+  top: calc(var(--title-top) - 0.05em);
+  left: calc(var(--edge) - 0.04em);
+  color: #fff;
+  font: 700 var(--type) / 0.8 var(--font-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
+}
+.zb-hero-blush .zb-hero-leaves {
+  opacity: 0.5;
+}
+.zb-hero-blush .zb-hero-title {
+  color: var(--zb-brand);
+}
+.zb-hero-title > span {
+  display: block;
+  white-space: nowrap;
+  /* The lines part at different speeds. */
+  transform: translate3d(calc(var(--scroll) * var(--part, 0) * 1em), 0, 0);
+  /* Hides a line until it has risen into place. */
+  clip-path: inset(-0.04em -1em -0.02em);
+}
+.zb-hero-title > span > span {
+  display: block;
+}
+.zb-hero-title > span:nth-child(1) {
+  --part: 0.35;
+}
+.zb-hero-title > span:nth-child(2) {
+  --part: -0.45;
+}
+.zb-hero-title > span:nth-child(3) {
+  --part: 0.2;
+}
+.zb-hero-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--stage-top);
+  height: var(--h);
+}
+/* The live picture reaches up to the top of the hero, so petals can fall past
+   the headline. hero-scene.ts keeps the floor in place. */
+.zb-hero-live {
+  position: absolute;
+  inset: calc(var(--stage-top) * -1) 0 0;
+}
+/* The still picture is a fifth taller than the stage, so petals can fall past the
+   headline. Its floor meets --floor. */
+.zb-hero-film {
+  position: absolute;
+  bottom: 0;
+  left: var(--tube-x);
+  height: 120%;
+  aspect-ratio: 4 / 3;
+  transform: translateX(-50%);
+}
+.zb-hero-copy {
+  position: relative;
+  padding: 20px 16px 28px;
+  color: #fff;
+}
+/* On the pink floor the main button turns black to stand out. */
+.zb-hero .zb-btn-primary {
+  background: var(--zb-ink);
+  box-shadow: none;
+}
+
+@media (min-width: 1024px) {
+  .zb-hero {
+    --h: clamp(620px, calc(100svh - 76px), 860px);
+    --stage-top: 0px;
+    --floor: calc(var(--h) * 0.757);
+    --edge: max(40px, calc(50vw - 620px));
+    /* Three lines fill the wall. WITHOUT crosses the seam and stops at the tube. */
+    --type: min(calc(var(--floor) * 0.4), calc((62vw - var(--edge)) / 3.12));
+    --title-top: calc((var(--floor) - var(--type) * 2.3) / 2);
+    --seam: calc(var(--edge) + var(--type) * 2.42 + var(--scroll) * 12vw);
+    --tube-x: 75%;
+    height: var(--h);
+    padding: 0;
+  }
+  .zb-hero-pink {
+    background:
+      linear-gradient(#b00343, #b00343) 0 100% / 100% calc(var(--h) - var(--floor)) no-repeat,
+      radial-gradient(60% 90% at 30% 30%, #f7287a, #da0452 60%, #bd0247);
+  }
+  .zb-hero-light {
+    inset: 0 30% calc(var(--h) - var(--floor)) -20%;
+  }
+  .zb-hero-blush {
+    height: auto;
+    bottom: 0;
+    clip-path: polygon(
+      calc(var(--seam) + var(--h) * 0.09) 0,
+      100% 0,
+      100% 100%,
+      calc(var(--seam) - var(--h) * 0.09) 100%
+    );
+    background:
+      linear-gradient(#f3b0c8, #f3b0c8) 0 100% / 100% calc(var(--h) - var(--floor)) no-repeat,
+      radial-gradient(38% 80% at 76% 36%, #fff7fa, #fde4ec 60%, #f8cddc);
+  }
+  .zb-hero-copy {
+    position: absolute;
+    top: var(--floor);
+    bottom: 0;
+    left: var(--edge);
+    display: flex;
+    align-items: center;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zb-hero-light {
+    animation: zb-light 13s ease-in-out infinite alternate;
+  }
+  .zb-hero-leaves::before {
+    animation: zb-leaves 9s ease-in-out infinite alternate;
+  }
+  /* The headline rises line by line once the opening cover lifts. */
+  html[data-cover="logo"] .zb-hero-title > span > span {
+    transform: translateY(105%);
+  }
+  html[data-cover="open"] .zb-hero-title > span > span,
+  html[data-cover="done"] .zb-hero-title > span > span {
+    animation: zb-line-up 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  html[data-cover="open"] .zb-hero-title > span:nth-child(1) > span {
+    animation-delay: 0.65s;
+  }
+  html[data-cover="open"] .zb-hero-title > span:nth-child(2) > span {
+    animation-delay: 0.75s;
+  }
+  html[data-cover="open"] .zb-hero-title > span:nth-child(3) > span {
+    animation-delay: 0.85s;
+  }
+}
+@keyframes zb-light {
+  from {
+    transform: translate3d(-22%, -4%, 0);
+  }
+  to {
+    transform: translate3d(24%, 10%, 0);
+  }
+}
+@keyframes zb-leaves {
+  from {
+    transform: rotate(-1.6deg) translate3d(-1%, 0, 0);
+  }
+  to {
+    transform: rotate(2.2deg) translate3d(1.5%, 1%, 0);
+  }
+}
+@keyframes zb-line-up {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/*
+ * Page openings: the title stands on the plain side of a picture made for that
+ * page, and the bottom edge is the same soft curve used on the home page.
+ */
+.zb-page-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0 0 50% 50% / 0 0 clamp(20px, 4vw, 64px) clamp(20px, 4vw, 64px);
+}
+.zb-page-hero-text {
+  position: relative;
+  order: -1;
+  z-index: 1;
+  padding-top: 28px;
+}
+.zb-page-hero-title {
+  margin-top: 14px;
+  font-size: clamp(62px, 18.5vw, 124px);
+  line-height: 0.84;
+  text-wrap: balance;
+}
+.zb-page-hero-photo {
+  display: block;
+  margin-top: -12px;
+  overflow: hidden;
+  /* The top melts into the colour behind the title. */
+  mask-image: linear-gradient(transparent, #000 26%);
+}
+.zb-page-hero-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 620px;
+  object-fit: cover;
+  transform-origin: 72% 78%;
+}
+@media (min-width: 1024px) {
+  .zb-page-hero {
+    justify-content: center;
+    min-height: clamp(430px, 41.25vw, 800px);
+  }
+  .zb-page-hero-text {
+    order: 0;
+    padding-top: 40px;
+    padding-bottom: 72px;
+  }
+  .zb-page-hero-text > * {
+    max-width: 43%;
+  }
+  .zb-page-hero-title {
+    margin-top: 20px;
+    font-size: clamp(88px, 9.6vw, 176px);
+  }
+  .zb-page-hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    margin: 0;
+    mask-image: none;
+  }
+  .zb-page-hero-photo img {
+    height: 100%;
+    max-height: none;
+    object-position: 100% 60%;
+  }
+  .zb-page-hero-single {
+    left: 50%;
+  }
+}
+/* The leaf from the logo: two round corners, two crisp ones. */
+.zb-treatment-photo {
+  --leaf: clamp(72px, 13vw, 190px);
+  border-radius: var(--leaf) 6px var(--leaf) 6px;
+}
+section:nth-child(even) > * > .zb-treatment-photo {
+  border-radius: 6px var(--leaf) 6px var(--leaf);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zb-page-hero-photo img {
+    animation: zb-settle 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes zb-settle {
+  from {
+    transform: scale(1.09);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/*
+ * How it works: a dark film still of the whole range. Both ends are one long,
+ * soft curve. The picture fades into --night, so the steps sit on plain colour.
+ */
+.zb-works {
+  --night: #3d0019;
+  --bow: clamp(36px, 7vw, 110px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--night);
+  color: #fff;
+  border-radius: 50% 50% 0 0 / var(--bow) var(--bow) 0 0;
+  padding-bottom: calc(var(--bow) + 56px);
+}
+/* The footer rises into it with the same curve. */
+.zb-works + *,
+#content:has(> .zb-works:last-child) + footer {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(clamp(36px, 7vw, 110px) * -1);
+  border-radius: 50% 50% 0 0 / clamp(36px, 7vw, 110px) clamp(36px, 7vw, 110px) 0 0;
+}
+.zb-footer {
+  overflow: hidden;
+  border-radius: 50% 50% 0 0 / clamp(20px, 4vw, 64px) clamp(20px, 4vw, 64px) 0 0;
+}
+.zb-footer-name {
+  margin: clamp(28px, 4vw, 64px) 0 -0.13em;
+  color: var(--color-brand, #da0452);
+  font: 700 19.1vw / 0.8 var(--font-display), sans-serif;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+.zb-works-scene {
+  position: relative;
+  overflow: hidden;
+}
+.zb-works-line path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* A slow push in, tied to the scroll. */
+    .zb-works-photo {
+      animation: zb-push-in linear both;
+      animation-timeline: view();
+    }
+    .zb-works-line path {
+      animation: zb-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 42%;
+    }
+  }
+}
+@keyframes zb-push-in {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes zb-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
+ * The opening (OpeningCover). Everything that moves is a transform, an opacity or
+ * a line being drawn, so it stays light on phones.
+ */
+.zb-cover {
+  /* The slant of the seam: how far it leans to each side of the middle. */
+  --lean: 9vw;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  /* Safety net if the script never runs. */
+  animation: zb-cover-gone 0s 8s forwards;
+}
+.zb-cover-half {
+  position: absolute;
+  inset: 0;
+  background: #4a0021;
+}
+.zb-cover-left {
+  clip-path: polygon(0 0, calc(50% + var(--lean) + 1px) 0, calc(50% - var(--lean) + 1px) 100%, 0 100%);
+}
+.zb-cover-right {
+  clip-path: polygon(calc(50% + var(--lean)) 0, 100% 0, 100% 100%, calc(50% - var(--lean)) 100%);
+}
+/* The light that comes up behind the logo. */
+.zb-cover-light {
+  position: absolute;
+  inset: -25%;
+  background: radial-gradient(
+    ellipse 58% 62% at 50% 46%,
+    #f5207a 0%,
+    #dc0350 34%,
+    #a8003e 64%,
+    rgba(110, 0, 48, 0) 100%
+  );
+}
+/* A slanted beam from the upper left, like a window beside the stage. */
+.zb-cover-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    transparent 30%,
+    rgba(255, 190, 214, 0.2) 39%,
+    rgba(255, 190, 214, 0.05) 45%,
+    rgba(255, 190, 214, 0.15) 50%,
+    transparent 60%
+  );
+}
+/* A line of light on the seam, just before the stage parts. */
+.zb-cover-slit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(transparent, #fff 30%, #fff 70%, transparent);
+  clip-path: polygon(
+    calc(50% + var(--lean) - 1px) 0,
+    calc(50% + var(--lean) + 2px) 0,
+    calc(50% - var(--lean) + 2px) 100%,
+    calc(50% - var(--lean) - 1px) 100%
+  );
+}
+.zb-cover-lockup {
+  position: relative;
+  width: min(66vw, 410px);
+}
+.zb-cover-logo {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: #fff;
+  opacity: 0;
+}
+.zb-cover-brush {
+  fill: none;
+  stroke: #fff;
+  stroke-dasharray: 1;
+}
+/* A thin flare that widens while the page loads. */
+.zb-cover-line {
+  height: 1px;
+  margin: 34px -14% 0;
+  background: linear-gradient(90deg, transparent, #ffd3e2 25%, #fff 50%, #ffd3e2 75%, transparent);
+  transform: scaleX(0);
+}
+/* The near ones are large and out of focus, the far ones small and sharp. */
+.zb-cover-petal {
+  position: absolute;
+  width: 84px;
+  height: 58px;
+  border-radius: 100% 6% 78% 30%;
+  background: radial-gradient(circle at 88% 12%, #ffb3cb, #ffe3ec 45%, #fff 75%);
+  opacity: 0;
+}
+.zb-cover-petal:nth-of-type(1) {
+  --x: -36vw;
+  --y: -34vh;
+  --turn: -70deg;
+  filter: blur(5px);
+}
+.zb-cover-petal:nth-of-type(2) {
+  --x: 27vw;
+  --y: -36vh;
+  --turn: 25deg;
+  --size: 0.42;
+  filter: blur(1.5px);
+}
+.zb-cover-petal:nth-of-type(3) {
+  --x: 43vw;
+  --y: 20vh;
+  --turn: 130deg;
+  --size: 2.1;
+  filter: blur(9px);
+}
+.zb-cover-petal:nth-of-type(4) {
+  --x: -27vw;
+  --y: 18vh;
+  --turn: 200deg;
+  --size: 0.36;
+  filter: blur(1.5px);
+}
+.zb-cover-petal:nth-of-type(5) {
+  --x: 10vw;
+  --y: 27vh;
+  --turn: -10deg;
+  --size: 0.5;
+  filter: blur(2.5px);
+}
+@media (max-width: 639px) {
+  .zb-cover-petal:nth-of-type(3) {
+    --x: 44vw;
+    --y: 27vh;
+    --size: 1.35;
+  }
+}
+html[data-cover] .zb-cover-logo {
+  opacity: 1;
+}
+html[data-cover="open"] .zb-cover {
+  pointer-events: none;
+}
+html[data-cover="done"] .zb-cover {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zb-cover-light {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  html[data-cover] .zb-cover-light {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 1.5s cubic-bezier(0.3, 0, 0.3, 1),
+      transform 3.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* The camera moves in slowly the whole time. */
+  html[data-cover] .zb-cover-lockup {
+    animation: zb-dolly 5.5s cubic-bezier(0.2, 0.6, 0.4, 1) both;
+  }
+  html[data-cover] .zb-cover-brush {
+    animation: zb-draw 1s cubic-bezier(0.6, 0, 0.25, 1) both;
+  }
+  html[data-cover] .zb-cover-leaf {
+    transform-box: fill-box;
+    transform-origin: 0% 20%;
+    animation: zb-unfold 0.95s cubic-bezier(0.2, 1.25, 0.35, 1) both;
+  }
+  html[data-cover] .zb-cover-bud {
+    --turn: 48deg;
+    transform-origin: 50% 0%;
+  }
+  html[data-cover] .zb-cover-letter {
+    animation: zb-letter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  html[data-cover] .zb-cover-small {
+    animation: zb-gather 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  html[data-cover] .zb-cover-petal {
+    animation: zb-petal 5.5s linear both;
+  }
+  html[data-cover="logo"] .zb-cover-line {
+    transform: scaleX(0.9);
+    transition: transform 3.2s cubic-bezier(0.16, 1, 0.3, 1) 1.2s;
+  }
+
+  /* The way out: the logo passes the camera, light cuts the seam, the stage parts. */
+  html[data-cover="open"] .zb-cover-line {
+    transform: scaleX(1.25);
+    opacity: 0;
+    transition: transform 0.4s ease-out, opacity 0.4s ease-out;
+  }
+  html[data-cover="open"] .zb-cover-logo {
+    transform: scale(1.14);
+    opacity: 0;
+    transition: transform 0.6s cubic-bezier(0.5, 0, 0.9, 0.5), opacity 0.42s ease-in 0.12s;
+  }
+  html[data-cover="open"] .zb-cover-slit {
+    animation: zb-slit 0.6s 0.2s ease-in-out both;
+  }
+  html[data-cover="open"] .zb-cover-half {
+    transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1) 0.45s;
+  }
+  html[data-cover="open"] .zb-cover-left {
+    transform: translateX(calc(-51% - var(--lean)));
+  }
+  html[data-cover="open"] .zb-cover-right {
+    transform: translateX(calc(51% + var(--lean)));
+  }
+  html[data-cover="open"] .zb-cover-petal {
+    visibility: hidden;
+    transition: visibility 0s 0.75s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-cover="open"] .zb-cover {
+    opacity: 0;
+    transition: opacity 0.25s linear;
+  }
+}
+
+@keyframes zb-cover-gone {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes zb-dolly {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+@keyframes zb-unfold {
+  from {
+    opacity: 0;
+    transform: rotate(var(--turn, -52deg)) scale(0.1);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes zb-letter {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+@keyframes zb-gather {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+@keyframes zb-petal {
+  from {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) - 10vh)) scale(var(--size, 1)) rotate(var(--turn));
+  }
+  20% {
+    opacity: 0.62;
+  }
+  to {
+    opacity: 0.5;
+    transform: translate(calc(var(--x) + 4vw), calc(var(--y) + 18vh)) scale(var(--size, 1))
+      rotate(calc(var(--turn) + 110deg));
+  }
+}
+@keyframes zb-slit {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/*
+ * Page change: the old page fades into blush while the new one is swept in from
+ * the left behind a soft, slanted edge. The header stays where it is.
+ */
+.zb-header {
+  view-transition-name: site-header;
+}
+::view-transition {
+  background: var(--zb-blush);
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation: zb-page-out 0.28s ease-out both;
+}
+::view-transition-new(root) {
+  mask-image: linear-gradient(105deg, #000 40%, transparent 60%);
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  animation: zb-page-in 0.75s cubic-bezier(0.45, 0, 0.2, 1) 0.14s both;
+}
+::view-transition-group(site-header) {
+  z-index: 1;
+}
+::view-transition-group(.zb-tick) {
+  display: none;
+}
+@keyframes zb-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes zb-page-in {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Cookie notice: centred on phones, at the right-hand side on wider screens. */
+.zb-cookie-notice {
+  position: fixed;
+  z-index: 70;
+  top: 50%;
+  left: 16px;
+  right: 16px;
+  max-width: 400px;
+  max-height: calc(100dvh - 32px);
+  margin-inline: auto;
+  padding: 24px;
+  overflow-y: auto;
+  transform: translateY(-50%);
+  border: 1px solid rgb(26 18 22 / 0.12);
+  border-radius: 28px 4px 28px 4px;
+  background: #fff;
+  color: var(--zb-ink);
+  font-size: 15px;
+  line-height: 1.55;
+  box-shadow: 0 18px 50px rgb(26 18 22 / 0.18);
+  outline: none;
+}
+@media (min-width: 768px) {
+  .zb-cookie-notice {
+    left: auto;
+    right: 24px;
+  }
+}
+
+@keyframes zb-settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes zb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @layer utilities {
   /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
@@ -35,9 +962,9 @@
   select:-webkit-autofill,
   select:-webkit-autofill:hover,
   select:-webkit-autofill:focus {
-    border: 1px solid #212121;
-    -webkit-text-fill-color: #212121;
-    -webkit-box-shadow: 0 0 0px 1000px #fff inset;
+    border: 1px solid #e3bcc7;
+    -webkit-text-fill-color: #1a1216;
+    -webkit-box-shadow: 0 0 0px 1000px #fffafb inset;
     transition: background-color 5000s ease-in-out 0s;
   }
 
@@ -51,11 +978,158 @@
 
 @layer components {
   .content-container {
-    @apply max-w-[1440px] w-full mx-auto px-6;
+    @apply max-w-[1320px] w-full mx-auto px-5 small:px-10;
   }
 
-  .contrast-btn {
-    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
+  /* Small label above a page title. Use sparingly. */
+  .zb-eyebrow {
+    @apply font-sans text-[14px] font-semibold text-brand-600;
+  }
+
+  .zb-display {
+    @apply font-display font-bold uppercase tracking-normal text-ink;
+  }
+
+  /* Section heading, condensed capitals. */
+  .zb-h2 {
+    @apply font-display text-[38px] font-bold uppercase leading-[1] text-ink small:text-[52px];
+  }
+
+  /* Card and panel heading. */
+  .zb-h3 {
+    @apply font-display text-[25px] font-semibold leading-tight text-ink;
+  }
+
+  /*
+   * Buttons. One shape for everything you press: the logo's leaf, with two soft
+   * corners and two crisp ones. On hover the leaf turns over.
+   * Links use these classes directly; <Button> maps its props to them.
+   *   primary  the one main action in a view
+   *   ghost    the alternative beside it
+   *   soft     repeated actions, such as product cards
+   *   light    on blush or pink panels
+   */
+  .zb-btn {
+    --leaf: 18px;
+    @apply relative inline-flex h-12 select-none items-center justify-center gap-2 whitespace-nowrap px-7 text-[13px] font-bold uppercase leading-none tracking-[0.06em] text-ink;
+    border: 1.5px solid transparent;
+    border-radius: var(--leaf) 4px var(--leaf) 4px;
+    transition: background-color 200ms ease-out, border-color 200ms ease-out,
+      box-shadow 200ms ease-out, transform 140ms ease-out,
+      border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .zb-btn:active {
+    transform: scale(0.98);
+  }
+  .zb-btn:focus-visible {
+    outline: 2px solid var(--zb-ink);
+    outline-offset: 3px;
+  }
+  /* A busy button is disabled too, but keeps its colour. */
+  .zb-btn:disabled {
+    cursor: not-allowed;
+    transform: none;
+  }
+  .zb-btn:disabled:not([aria-busy="true"]) {
+    @apply border-transparent bg-petal-200 text-ink-400 shadow-none;
+  }
+  @media (hover: hover) {
+    .zb-btn:hover:not(:disabled) {
+      border-radius: 4px var(--leaf) 4px var(--leaf);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zb-btn {
+      transition-property: background-color, border-color, box-shadow;
+    }
+    .zb-btn:active {
+      transform: none;
+    }
+    .zb-btn:hover:not(:disabled) {
+      border-radius: var(--leaf) 4px var(--leaf) 4px;
+    }
+  }
+
+  .zb-btn-primary {
+    @apply zb-btn bg-brand text-white;
+    box-shadow: inset 0 -2px 0 rgba(110, 0, 40, 0.35);
+  }
+  .zb-btn-ghost {
+    @apply zb-btn border-ink bg-white;
+  }
+  .zb-btn-soft {
+    @apply zb-btn bg-brand-100;
+  }
+  .zb-btn-light {
+    @apply zb-btn bg-white;
+  }
+  .zb-btn-primary:active {
+    box-shadow: none;
+  }
+  @media (hover: hover) {
+    .zb-btn-primary:hover:not(:disabled) {
+      @apply bg-brand-700;
+    }
+    .zb-btn-ghost:hover:not(:disabled) {
+      @apply bg-brand-100;
+    }
+    .zb-btn-soft:hover:not(:disabled) {
+      @apply bg-brand text-white;
+    }
+    .zb-btn-light:hover:not(:disabled) {
+      @apply border-ink;
+    }
+  }
+
+  /* Sizes come after the variants so they win. */
+  .zb-btn-sm {
+    --leaf: 14px;
+    @apply h-10 px-5 text-[12px];
+  }
+  .zb-btn-lg {
+    --leaf: 20px;
+    @apply h-[54px] px-8 text-[14px];
+  }
+
+  /* Round icon-only button: header, close. */
+  .zb-icon-btn {
+    @apply relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink transition-[background-color,transform] duration-200 hover:bg-brand-100 active:scale-95;
+  }
+  .zb-icon-btn:focus-visible {
+    outline: 2px solid var(--zb-ink);
+    outline-offset: 1px;
+  }
+
+  /* Small inline action: edit, remove, switch form. */
+  .zb-text-btn {
+    @apply inline-flex items-center gap-1.5 rounded-sm text-[14px] font-semibold text-ink underline decoration-brand-500 decoration-2 underline-offset-4 transition-colors duration-200 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .zb-text-btn:focus-visible {
+    outline: 2px solid var(--zb-ink);
+    outline-offset: 3px;
+  }
+
+  /* Prices and counts: figures that line up. */
+  .zb-num {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Underline that grows from the left, for nav links. */
+  .zb-nav-link {
+    @apply relative py-1 transition-colors duration-200 hover:text-brand-600;
+  }
+  .zb-nav-link::after {
+    content: "";
+    @apply absolute inset-x-0 -bottom-0.5 h-[2px] origin-left scale-x-0 rounded-full bg-brand transition-transform duration-300;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .zb-nav-link:hover::after,
+  .zb-nav-link[aria-current="page"]::after {
+    @apply scale-x-100;
+  }
+
+  .zb-link {
+    @apply inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.08em] text-ink hover:text-brand-600 transition-colors;
   }
 
   .text-xsmall-regular {
@@ -108,5 +1182,54 @@
 
   .text-3xl-semi {
     @apply text-[32px] leading-[44px] font-semibold;
+  }
+}
+
+/* Arch frame for category photos. Outside any @layer so it beats rounded-*
+   utilities on the same element. */
+.zb-arch {
+  border-radius: 999px 999px 12px 12px;
+}
+
+/* The Medusa preset hard-codes Inter on its txt-* classes. */
+[class*="txt-"]:not(.font-display) {
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Content that rises in when it is first seen (common/components/motion). */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .zb-rise,
+  .zb-cascade > * {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  .zb-rise[data-seen],
+  .zb-cascade[data-seen] > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .zb-cascade > :nth-child(2) {
+    transition-delay: 0.08s !important;
+  }
+  .zb-cascade > :nth-child(3) {
+    transition-delay: 0.16s !important;
+  }
+  .zb-cascade > :nth-child(4) {
+    transition-delay: 0.24s !important;
+  }
+  .zb-cascade > :nth-child(n + 5) {
+    transition-delay: 0.32s !important;
+  }
+  .zb-label {
+    animation: zb-label 0.2s ease-out;
+  }
+}
+@keyframes zb-label {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }

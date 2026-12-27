@@ -49,7 +49,11 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    unoptimized: true,
+    // Our pictures are made in these sizes beforehand, so no image server is needed.
+    loader: "custom",
+    loaderFile: "./src/lib/util/picture-loader.ts",
+    deviceSizes: [640, 828, 1280, 1920, 2560],
+    imageSizes: [384],
     remotePatterns: [
       {
         protocol: "http",

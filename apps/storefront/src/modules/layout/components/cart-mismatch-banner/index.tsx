@@ -40,9 +40,8 @@ function CartMismatchBanner(props: {
         <span>·</span>
 
         <Button
-          variant="transparent"
-          className="hover:bg-transparent active:bg-transparent focus:bg-transparent disabled:text-orange-500 text-orange-950 p-0 bg-transparent"
-          size="medium"
+          variant="secondary"
+          size="small"
           disabled={isPending}
           onClick={handleSubmit}
         >

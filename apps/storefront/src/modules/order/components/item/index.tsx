@@ -1,56 +1,59 @@
+import { variantTitle } from "@lib/util/variant-title"
 import { HttpTypes } from "@medusajs/types"
-import { Table, Text } from "@modules/common/components/ui"
-
-import LineItemOptions from "@modules/common/components/line-item-options"
+import LineItemImage from "@modules/common/components/line-item-image"
 import LineItemPrice from "@modules/common/components/line-item-price"
 import LineItemUnitPrice from "@modules/common/components/line-item-unit-price"
-import Thumbnail from "@modules/products/components/thumbnail"
 
 type ItemProps = {
-  item: HttpTypes.StoreCartLineItem | HttpTypes.StoreOrderLineItem
+  item: HttpTypes.StoreOrderLineItem
   currencyCode: string
 }
 
 const Item = ({ item, currencyCode }: ItemProps) => {
-  return (
-    <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="!pl-0 p-4 w-24">
-        <div className="flex w-16">
-          <Thumbnail thumbnail={item.thumbnail} size="square" />
-        </div>
-      </Table.Cell>
+  const variant = variantTitle(item)
 
-      <Table.Cell className="text-left">
-        <Text
-          className="txt-medium-plus text-ui-fg-base"
+  return (
+    <li
+      className="flex items-center gap-4 border-b border-ink/10 py-4 last:border-b-0"
+      data-testid="product-row"
+    >
+      <LineItemImage item={item} className="h-16 w-16" />
+      <div className="min-w-0 flex-1">
+        <p
+          className="text-[15px] font-bold leading-snug text-ink"
           data-testid="product-name"
         >
-          {item.product_title}
-        </Text>
-        <LineItemOptions variant={item.variant} data-testid="product-variant" />
-      </Table.Cell>
-
-      <Table.Cell className="!pr-0">
-        <span className="!pr-0 flex flex-col items-end h-full justify-center">
-          <span className="flex gap-x-1 ">
-            <Text className="text-ui-fg-muted">
-              <span data-testid="product-quantity">{item.quantity}</span>x{" "}
-            </Text>
-            <LineItemUnitPrice
-              item={item}
-              style="tight"
-              currencyCode={currencyCode}
-            />
+          {item.product_title ?? item.title}
+        </p>
+        {variant && (
+          <p
+            className="text-[13px] text-ink-500"
+            data-testid="product-variant"
+          >
+            {variant}
+          </p>
+        )}
+        <div className="zb-num mt-0.5 flex items-baseline gap-1 text-[13px] text-ink-500">
+          <span>
+            Qty <span data-testid="product-quantity">{item.quantity}</span>
           </span>
-
-          <LineItemPrice
-            item={item}
-            style="tight"
-            currencyCode={currencyCode}
-          />
-        </span>
-      </Table.Cell>
-    </Table.Row>
+          {item.quantity > 1 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <LineItemUnitPrice
+                item={item}
+                style="tight"
+                currencyCode={currencyCode}
+              />
+              <span>each</span>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="zb-num shrink-0 text-[15px] font-extrabold text-ink">
+        <LineItemPrice item={item} style="tight" currencyCode={currencyCode} />
+      </div>
+    </li>
   )
 }
 

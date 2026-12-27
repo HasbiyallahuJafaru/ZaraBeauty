@@ -1,7 +1,7 @@
 import { deleteLineItem } from "@lib/data/cart"
 import { notifyCartUpdated } from "@lib/util/cart-events"
-import { Spinner, Trash } from "@medusajs/icons"
 import { clx } from "@modules/common/components/ui"
+import Spinner from "@modules/common/icons/spinner"
 import { useState } from "react"
 
 const DeleteButton = ({
@@ -32,11 +32,13 @@ const DeleteButton = ({
       )}
     >
       <button
-        className="flex gap-x-1 text-ui-fg-subtle hover:text-ui-fg-base cursor-pointer"
+        type="button"
+        className="zb-text-btn text-[13px] text-ink-500 decoration-ink/25 decoration-1 hover:text-ink hover:decoration-ink"
         onClick={() => handleDelete(id)}
+        disabled={isDeleting}
       >
-        {isDeleting ? <Spinner className="animate-spin" /> : <Trash />}
-        <span>{children}</span>
+        {isDeleting && <Spinner />}
+        <span>{children ?? "Remove"}</span>
       </button>
     </div>
   )

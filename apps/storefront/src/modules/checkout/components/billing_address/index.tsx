@@ -58,7 +58,7 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
           data-testid="billing-address-input"
         />
         <Input
-          label="Company"
+          label="Company (optional)"
           name="billing_address.company"
           value={formData["billing_address.company"]}
           onChange={handleChange}
@@ -66,12 +66,11 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
           data-testid="billing-company-input"
         />
         <Input
-          label="Postal code"
+          label="Postal code (optional)"
           name="billing_address.postal_code"
           autoComplete="postal-code"
           value={formData["billing_address.postal_code"]}
           onChange={handleChange}
-          required
           data-testid="billing-postal-input"
         />
         <Input
@@ -91,7 +90,7 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
           data-testid="billing-country-select"
         />
         <Input
-          label="State / Province"
+          label="State"
           name="billing_address.province"
           autoComplete="address-level1"
           value={formData["billing_address.province"]}

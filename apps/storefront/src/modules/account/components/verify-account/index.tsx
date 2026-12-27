@@ -2,11 +2,23 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { Button } from "@modules/common/components/ui"
 import { confirmEmailVerification } from "@lib/data/customer"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 type VerificationState = "verifying" | "success" | "error"
+
+const titles: Record<VerificationState, string> = {
+  verifying: "Checking your email",
+  success: "Email verified",
+  error: "This link didn't work",
+}
+
+const messages: Record<VerificationState, string> = {
+  verifying: "This only takes a moment.",
+  success: "You can now sign in to your account.",
+  error:
+    "The link is invalid or has expired. Sign in to be sent a new one.",
+}
 
 const VerifyAccount = () => {
   const searchParams = useSearchParams()
@@ -34,38 +46,19 @@ const VerifyAccount = () => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center text-center gap-y-4"
+      className="flex w-full max-w-md flex-col items-center gap-4 rounded-lg border border-ink/10 bg-white p-6 text-center small:p-8"
       data-testid="verify-account-page"
     >
-      <h1 className="text-large-semi uppercase">Email verification</h1>
-
-      {state === "verifying" && (
-        <p className="text-base-regular text-ui-fg-base">
-          Verifying your email...
-        </p>
-      )}
-
-      {state === "success" && (
-        <>
-          <p className="text-base-regular text-ui-fg-base">
-            Your email is verified. You can now sign in to your account.
-          </p>
-          <LocalizedClientLink href="/account">
-            <Button variant="primary">Go to sign in</Button>
-          </LocalizedClientLink>
-        </>
-      )}
-
-      {state === "error" && (
-        <>
-          <p className="text-base-regular text-ui-fg-base">
-            This verification link is invalid or has expired. Sign in to receive
-            a new verification email.
-          </p>
-          <LocalizedClientLink href="/account">
-            <Button variant="secondary">Go to sign in</Button>
-          </LocalizedClientLink>
-        </>
+      <h1 className="zb-display text-[32px] leading-tight">
+        {titles[state]}
+      </h1>
+      <p className="text-[15px] leading-relaxed text-ink-500" role="status">
+        {messages[state]}
+      </p>
+      {state !== "verifying" && (
+        <LocalizedClientLink href="/account" className="zb-btn-primary mt-1">
+          Go to sign in
+        </LocalizedClientLink>
       )}
     </div>
   )

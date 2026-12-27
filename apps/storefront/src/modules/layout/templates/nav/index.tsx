@@ -1,68 +1,93 @@
 import { Suspense } from "react"
 
-import { listLocales } from "@lib/data/locales"
+import { listCategories } from "@lib/data/categories"
 import { getLocale } from "@lib/data/locale-actions"
+import { listLocales } from "@lib/data/locales"
 import { listRegions } from "@lib/data/regions"
 import { StoreRegion } from "@medusajs/types"
+import { Wordmark } from "@modules/common/components/brand"
+import { BagIcon, UserIcon } from "@modules/common/components/icons"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
+import HeaderShell, { NavLink } from "@modules/layout/components/header-shell"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
 
 export default async function Nav() {
-  const [regions, locales, currentLocale] = await Promise.all([
+  const [regions, locales, currentLocale, categories] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     listLocales(),
     getLocale(),
+    listCategories({ fields: "id,name,handle,parent_category_id" }).catch(
+      () => []
+    ),
   ])
 
+  const topCategories = (categories ?? [])
+    .filter((c) => !c.parent_category_id)
+    .slice(0, 4)
+    .map((c) => ({ name: c.name, handle: c.handle }))
+
   return (
-    <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
-        <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
-          <div className="flex-1 basis-0 h-full flex items-center">
-            <div className="h-full">
-              <SideMenu regions={regions} locales={locales} currentLocale={currentLocale} />
-            </div>
-          </div>
+    <HeaderShell>
+      <nav className="content-container flex h-full w-full items-center justify-between gap-6 text-ink">
+        <div className="flex items-center gap-1">
+          <SideMenu
+            regions={regions}
+            locales={locales}
+            currentLocale={currentLocale}
+            categories={topCategories}
+          />
+          <LocalizedClientLink
+            href="/"
+            aria-label="Zarah Beauty Clinic & Spa, home"
+            data-testid="nav-store-link"
+            className="rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200"
+          >
+            <Wordmark />
+          </LocalizedClientLink>
+        </div>
 
-          <div className="flex items-center h-full">
-            <LocalizedClientLink
-              href="/"
-              className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
-              data-testid="nav-store-link"
-            >
-              Medusa Store
-            </LocalizedClientLink>
-          </div>
+        <ul className="hidden items-center gap-x-7 text-[13px] font-semibold uppercase tracking-[0.05em] medium:flex">
+          <li>
+            <NavLink href="/store">Shop all</NavLink>
+          </li>
+          {topCategories.slice(0, 4).map((c) => (
+            <li key={c.handle}>
+              <NavLink href={`/categories/${c.handle}`}>{c.name}</NavLink>
+            </li>
+          ))}
+          <li>
+            <NavLink href="/treatments">Treatments</NavLink>
+          </li>
+        </ul>
 
-          <div className="flex items-center gap-x-6 h-full flex-1 basis-0 justify-end">
-            <Search />
-            <div className="hidden small:flex items-center gap-x-6 h-full">
+        <div className="flex items-center gap-1">
+          <Search />
+          <LocalizedClientLink
+            className="zb-icon-btn hidden small:flex"
+            href="/account"
+            aria-label="Your account"
+            data-testid="nav-account-link"
+          >
+            <UserIcon size={22} />
+          </LocalizedClientLink>
+          <Suspense
+            fallback={
               <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/account"
-                data-testid="nav-account-link"
+                className="zb-icon-btn"
+                href="/cart"
+                aria-label="Bag"
+                data-testid="nav-cart-link"
               >
-                Account
+                <BagIcon size={23} />
               </LocalizedClientLink>
-            </div>
-            <Suspense
-              fallback={
-                <LocalizedClientLink
-                  className="hover:text-ui-fg-base flex gap-2"
-                  href="/cart"
-                  data-testid="nav-cart-link"
-                >
-                  Cart (0)
-                </LocalizedClientLink>
-              }
-            >
-              <CartButton />
-            </Suspense>
-          </div>
-        </nav>
-      </header>
-    </div>
+            }
+          >
+            <CartButton />
+          </Suspense>
+        </div>
+      </nav>
+    </HeaderShell>
   )
 }

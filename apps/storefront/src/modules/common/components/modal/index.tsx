@@ -1,77 +1,60 @@
-import { Dialog, Transition } from "@headlessui/react"
-import { clx } from "@modules/common/components/ui"
-import React, { Fragment } from "react"
-
+import {
+  Dialog,
+  DialogPanel,
+  DialogTitle,
+  Transition,
+  TransitionChild,
+} from "@headlessui/react"
 import { ModalProvider, useModal } from "@lib/context/modal-context"
-import X from "@modules/common/icons/x"
+import { CloseIcon } from "@modules/common/components/icons"
+import React, { Fragment } from "react"
 
 type ModalProps = {
   isOpen: boolean
   close: () => void
-  size?: "small" | "medium" | "large"
-  search?: boolean
   children: React.ReactNode
-  'data-testid'?: string
+  "data-testid"?: string
 }
 
 const Modal = ({
   isOpen,
   close,
-  size = "medium",
-  search = false,
   children,
-  'data-testid': dataTestId
+  "data-testid": dataTestId,
 }: ModalProps) => {
   return (
     <Transition appear show={isOpen} as={Fragment}>
       <Dialog as="div" className="relative z-[75]" onClose={close}>
-        <Transition.Child
+        <TransitionChild
           as={Fragment}
-          enter="ease-out duration-300"
+          enter="ease-out duration-200"
           enterFrom="opacity-0"
           enterTo="opacity-100"
-          leave="ease-in duration-200"
+          leave="ease-in duration-150"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-opacity-75 backdrop-blur-md  h-screen" />
-        </Transition.Child>
+          <div className="fixed inset-0 bg-ink/40" />
+        </TransitionChild>
 
-        <div className="fixed inset-0 overflow-y-hidden">
-          <div
-            className={clx(
-              "flex min-h-full h-full justify-center p-4 text-center",
-              {
-                "items-center": !search,
-                "items-start": search,
-              }
-            )}
-          >
-            <Transition.Child
+        <div className="fixed inset-0 overflow-y-auto">
+          <div className="flex min-h-full items-center justify-center p-4">
+            <TransitionChild
               as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 scale-95"
-              enterTo="opacity-100 scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 scale-100"
-              leaveTo="opacity-0 scale-95"
+              enter="ease-out duration-200"
+              enterFrom="opacity-0 translate-y-2"
+              enterTo="opacity-100 translate-y-0"
+              leave="ease-in duration-150"
+              leaveFrom="opacity-100 translate-y-0"
+              leaveTo="opacity-0 translate-y-2"
             >
-              <Dialog.Panel
+              <DialogPanel
                 data-testid={dataTestId}
-                className={clx(
-                  "flex flex-col justify-start w-full transform p-5 text-left align-middle transition-all max-h-[75vh] h-fit",
-                  {
-                    "max-w-md": size === "small",
-                    "max-w-xl": size === "medium",
-                    "max-w-3xl": size === "large",
-                    "bg-transparent shadow-none": search,
-                    "bg-white shadow-xl border rounded-rounded": !search,
-                  }
-                )}
+                className="w-full max-w-xl rounded-lg bg-white p-5 text-left text-ink shadow-[0_24px_48px_-24px_rgba(26,18,32,0.35)] small:p-7"
               >
                 <ModalProvider close={close}>{children}</ModalProvider>
-              </Dialog.Panel>
-            </Transition.Child>
+              </DialogPanel>
+            </TransitionChild>
           </div>
         </div>
       </Dialog>
@@ -83,36 +66,21 @@ const Title: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { close } = useModal()
 
   return (
-    <Dialog.Title className="flex items-center justify-between">
-      <div className="text-large-semi">{children}</div>
-      <div>
-        <button onClick={close} data-testid="close-modal-button">
-          <X size={20} />
-        </button>
-      </div>
-    </Dialog.Title>
+    <div className="mb-5 flex items-center justify-between gap-4">
+      <DialogTitle className="zb-h3">{children}</DialogTitle>
+      <button
+        type="button"
+        onClick={close}
+        aria-label="Close"
+        className="zb-icon-btn -mr-2"
+        data-testid="close-modal-button"
+      >
+        <CloseIcon size={20} />
+      </button>
+    </div>
   )
-}
-
-const Description: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  return (
-    <Dialog.Description className="flex text-small-regular text-ui-fg-base items-center justify-center pt-2 pb-4 h-full">
-      {children}
-    </Dialog.Description>
-  )
-}
-
-const Body: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  return <div className="flex justify-center">{children}</div>
-}
-
-const Footer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  return <div className="flex items-center justify-end gap-x-4">{children}</div>
 }
 
 Modal.Title = Title
-Modal.Description = Description
-Modal.Body = Body
-Modal.Footer = Footer
 
 export default Modal

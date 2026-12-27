@@ -18,6 +18,8 @@ export const retrieveVariant = async (
 
   const next = {
     ...(await getCacheOptions("variants")),
+    // Changes made in the admin show within a minute.
+    revalidate: 60,
   }
 
   return await sdk.client

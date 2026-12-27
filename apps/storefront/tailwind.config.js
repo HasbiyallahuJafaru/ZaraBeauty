@@ -20,6 +20,40 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        // From the client's flyer (brand/BRAND.md): hot pink, blush and black.
+        // Ink is for text and outlines, not large surfaces.
+        ink: {
+          DEFAULT: "#1A1216",
+          400: "#76686E",
+          500: "#5C5056",
+          700: "#372C31",
+          900: "#1A1216",
+        },
+        // Page tints.
+        petal: {
+          DEFAULT: "#FCF3F3",
+          50: "#FFFAFB",
+          100: "#FCF3F3",
+          200: "#FBEAEB",
+          300: "#F3D6DC",
+        },
+        blush: {
+          DEFAULT: "#FBE1E9",
+          100: "#FDF0F4",
+          200: "#FBE1E9",
+          300: "#F2B3CC",
+        },
+        // White text passes on 500 and darker; ink text on 300 and lighter.
+        brand: {
+          DEFAULT: "#DA0452",
+          100: "#FDE6EE",
+          200: "#FACDDC",
+          300: "#F2A0BC",
+          400: "#E8447F",
+          500: "#DA0452",
+          600: "#C20349",
+          700: "#9E033C",
+        },
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",
@@ -40,7 +74,15 @@ module.exports = {
         base: "4px",
         rounded: "8px",
         large: "16px",
+        xl2: "28px",
         circle: "9999px",
+        arch: "999px 999px 24px 24px",
+      },
+      // Shadows carry the ink hue instead of plain black.
+      boxShadow: {
+        soft: "0 18px 40px -18px rgba(26, 18, 22, 0.35)",
+        lift: "0 32px 60px -28px rgba(26, 18, 22, 0.45)",
+        glow: "0 0 0 1px rgba(218, 4, 82, 0.25), 0 24px 50px -24px rgba(218, 4, 82, 0.45)",
       },
       maxWidth: {
         "8xl": "100rem",
@@ -58,16 +100,8 @@ module.exports = {
         "3xl": "2rem",
       },
       fontFamily: {
-        sans: [
-          "Inter",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica Neue",
-          "Ubuntu",
-          "sans-serif",
-        ],
+        sans: ["var(--font-sans)", "Helvetica Neue", "Arial", "sans-serif"],
+        display: ["var(--font-display)", "Arial Narrow", "sans-serif"],
       },
       keyframes: {
         ring: {

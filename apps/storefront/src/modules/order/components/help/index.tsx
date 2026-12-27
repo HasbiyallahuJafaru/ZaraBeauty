@@ -1,25 +1,27 @@
-import { Heading } from "@modules/common/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import React from "react"
 
-const Help = () => {
-  return (
-    <div className="mt-6">
-      <Heading className="text-base-semi">Need help?</Heading>
-      <div className="text-base-regular my-2">
-        <ul className="gap-y-2 flex flex-col">
-          <li>
-            <LocalizedClientLink href="/contact">Contact</LocalizedClientLink>
-          </li>
-          <li>
-            <LocalizedClientLink href="/contact">
-              Returns & Exchanges
-            </LocalizedClientLink>
-          </li>
-        </ul>
-      </div>
-    </div>
-  )
-}
+const linkClass =
+  "font-semibold text-ink underline underline-offset-4 hover:text-brand-600"
+
+const Help = () => (
+  <section className="border-t border-ink/10 pt-5 text-[14px]">
+    <h2 className="text-[15px] font-bold text-ink">Need help?</h2>
+    <p className="mt-1 text-ink-500">
+      Have your order number ready when you get in touch.
+    </p>
+    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+      <li>
+        <LocalizedClientLink href="/contact" className={linkClass}>
+          Contact us
+        </LocalizedClientLink>
+      </li>
+      <li>
+        <LocalizedClientLink href="/returns" className={linkClass}>
+          Returns
+        </LocalizedClientLink>
+      </li>
+    </ul>
+  </section>
+)
 
 export default Help

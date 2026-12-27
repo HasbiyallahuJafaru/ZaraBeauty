@@ -1,0 +1,67 @@
+# Plants, nuts and honeycomb laid beside the products. Millimetres, Z up.
+# Build all models from apps/storefront: node models/build.mjs
+units("mm")
+
+# Whole nut: an egg with a small point at one end.
+nut = revolve([(0,-13), (2.6,-12.7), (5.2,-11.6), (7.6,-9.4), (9.2,-6.2), (9.9,-2.4), (9.7,1.6), (8.7,5.6), (6.9,9.2), (4.6,12), (2.4,13.8), (1.1,14.9), (0,15.4)], segs=64)
+  | subsurf(levels=1)
+  | scale(1, 0.86, 1)
+  | smooth(80)
+  | mat("nut", color=(0.45,0.24,0.1), roughness=0.5)
+
+# Half shell with the pale kernel showing.
+_solid = revolve([(0,-13), (2.6,-12.7), (5.2,-11.6), (7.6,-9.4), (9.2,-6.2), (9.9,-2.4), (9.7,1.6), (8.7,5.6), (6.9,9.2), (4.6,12), (2.4,13.8), (0,14.9)], segs=64)
+half = _solid
+  | cut(box(40, 20, 40, at=(0,-10,0)))
+  | cut(sphere(1, segs=48) | scale(8, 7.4, 10.6))
+  | smooth(40)
+  | mat("nut", color=(0.45,0.24,0.1), roughness=0.5)
+kernel = sphere(1, segs=48) | scale(7.7, 5.2, 10.3) | smooth(80) | mat("kernel", color=(0.95,0.85,0.68), roughness=0.5)
+
+# Leaf: folded along the midrib, bending down to the tip.
+leaf = sheet([[(u/6*(1.1+14.8*sin(pi*(v/30)**0.82)**0.9), 62*v/30-31, 2.6*abs(u/6)*sin(pi*v/30) - 0.0062*(62*v/30-24)*(62*v/30-24) + 0.7*sin(v*0.9)*(u/6)*(u/6)) for u in range(-6,7)] for v in range(31)], t=0.3)
+  | smooth(70)
+  | mat("leaf", color=(0.2,0.42,0.1), roughness=0.4)
+
+# White blossom petal: rounded, with one edge rolled so five overlap like a pinwheel.
+petal = sheet([[(u/6*(1.3+10.6*sin(pi*(v/24)**0.62*0.93)**0.75), 1+27*v/24-1.6*(u/6)*(u/6)*(v/24), 6.5*sin(pi*v/24*0.62) - 3.2*(v/24)**3 + 2.6*(u/6)*sin(pi*v/24) + 1.3*(u/6)*(u/6)) for u in range(-6,7)] for v in range(25)], t=0.45)
+  | smooth(80)
+  | mat("petal", color=(1,1,1), roughness=0.5)
+
+# Aloe vera leaf: thick, hollowed on top, toothed edges, bending outwards.
+aloe = loft([(2*k, [((8.2*(1-(k/38)**1.7)+0.35)*(1+0.13*(k%2)*cos(a*pi/12)**8)*cos(a*pi/12), 3.4*(1-(k/38)**1.5)*(sin(a*pi/12)-0.42*sin(a*pi/12)**2)+0.25*sin(a*pi/12) + 0.0042*(2*k)**2) for a in range(24)]) for k in range(38)])
+  | smooth(50)
+  | mat("aloe", color=(0.35,0.55,0.3), roughness=0.4)
+
+# Rosemary needle: narrow, blunt, slightly curved, standing up.
+needle = loft([(1.6*k, [((0.3+0.62*sin(pi*(k+1)/12)**0.6)*cos(a*pi/5), 0.42*sin(a*pi/5)+0.007*(1.6*k)**2) for a in range(10)]) for k in range(11)])
+  | smooth(70)
+  | mat("needle", color=(0.2,0.35,0.2), roughness=0.5)
+
+# Chamomile ray: a small white petal with a notched, rounded tip.
+ray = sheet([[(u/3*(0.7+1.75*sin(pi*(v/12)**0.8*0.86)**0.7), 0.5+10.5*v/12-0.5*(u/3)*(u/3)*(v/12)+0.25*cos(u*2.1)*(v/12)**6, 1.1*sin(pi*v/12*0.55)-2.1*(v/12)**2+0.28*cos(u*1.6)) for u in range(-3,4)] for v in range(13)], t=0.22)
+  | smooth(80)
+  | mat("ray", color=(1,1,1), roughness=0.5)
+
+# Honeycomb: joined six-sided cells, open at the top, with honey inside.
+_cells = [(4.68*i, 5.4*j+2.7*(i%2), 0) for i in range(-3,4) for j in range(-2,2) if abs(i)+abs(j+0.5) < 4]
+comb = union([cyl(3.25, 11, segs=6, at=c) for c in _cells])
+  | cut(cyl(2.5, 9, segs=6, at=[(x, y, 3) for (x,y,z) in _cells]))
+  | smooth(20)
+  | mat("comb", color=(0.9,0.6,0.15), roughness=0.4)
+honey = union([cyl(2.62, 3.4+0.5*(c[0]%3), segs=6, at=(c[0],c[1],2.6)) for c in _cells])
+  | smooth(20)
+  | mat("honey", color=(0.8,0.4,0.03), roughness=0.1)
+
+# Roasted coffee bean, flat side up with its crease.
+bean = sphere(1, segs=40)
+  | scale(4.3, 6, 4)
+  | cut(box(20, 20, 10, at=(0,0,5.4)))
+  | cut(sphere(1, segs=32) | scale(0.6, 5.7, 1.5) | move(0, 0, 0.5))
+  | smooth(50)
+  | mat("bean", color=(0.2,0.1,0.05), roughness=0.4)
+
+# Mint leaf: broad, toothed and quilted between its veins.
+mint = sheet([[(u/6*(2.4+8.8*sin(pi*(v/30)**0.78)**0.75)*(1+0.09*(abs(u)//6)*(v%3)/2), 33*v/30, 1.8*abs(u/6)*sin(pi*v/30) - 0.004*(33*v/30-13)**2 + 0.7 + 0.45*sin(v*1.05-abs(u)*0.5)*sin(pi*abs(u)/6)) for u in range(-6,7)] for v in range(31)], t=0.3)
+  | smooth(70)
+  | mat("mint", color=(0.2,0.5,0.15), roughness=0.4)

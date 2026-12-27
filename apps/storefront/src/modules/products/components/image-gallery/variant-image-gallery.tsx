@@ -4,6 +4,10 @@ import { HttpTypes } from "@medusajs/types"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
 import ImageGallery from "."
+import { stillOf } from "@lib/content/stock-images"
+import { productModels } from "@lib/content/product-models"
+import { variantSize } from "@lib/util/variant-size"
+import Product3D from "@modules/products/components/product-3d"
 
 const getImagesForVariant = (
   product: HttpTypes.StoreProduct,
@@ -42,7 +46,27 @@ const VariantImageGallery = ({
     [product, variantId]
   )
 
-  return <ImageGallery images={images} />
+  const model = product.handle ? productModels[product.handle] : undefined
+  const variant =
+    product.variants?.find((v) => v.id === variantId) ??
+    (product.variants?.length === 1 ? product.variants[0] : undefined)
+
+  return (
+    <ImageGallery
+      images={images}
+      fallback={product.handle ? stillOf(product.handle) : undefined}
+      title={product.title}
+      overlay={
+        model && (
+          <Product3D
+            model={model}
+            title={product.title}
+            size={variantSize(variant?.title)}
+          />
+        )
+      }
+    />
+  )
 }
 
 export default VariantImageGallery

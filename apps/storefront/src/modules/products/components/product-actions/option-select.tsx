@@ -4,6 +4,9 @@ import React from "react"
 
 type OptionSelectProps = {
   option: HttpTypes.StoreProductOption
+  /* Only values used by these variants are shown. Options can be shared
+     across products, so `option.values` may list other products' sizes. */
+  variants?: HttpTypes.StoreProductVariant[] | null
   current: string | undefined
   updateOption: (title: string, value: string) => void
   title: string
@@ -14,6 +17,7 @@ type OptionSelectProps = {
 
 const OptionSelect: React.FC<OptionSelectProps> = ({
   option,
+  variants,
   current,
   updateOption,
   title,
@@ -21,19 +25,28 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
   "data-testid": dataTestId,
   disabled,
 }) => {
-  const filteredOptions = (option.values ?? []).map((v) => v.value)
+  const used = new Set(
+    (variants ?? []).flatMap((variant) =>
+      (variant.options ?? [])
+        .filter((o) => o.option_id === option.id)
+        .map((o) => o.value)
+    )
+  )
+  const filteredOptions = (option.values ?? [])
+    .map((v) => v.value)
+    .filter((v) => !variants || used.has(v))
 
   return (
     <fieldset className="flex flex-col gap-y-3" disabled={disabled}>
-      <legend className="text-sm mb-3">Select {title}</legend>
+      <legend className="text-[13px] font-bold mb-3 text-ink">{title}</legend>
       <div
-        className="flex flex-wrap justify-between gap-2"
+        className="flex flex-wrap gap-2"
         data-testid={dataTestId}
       >
         {filteredOptions.map((v) => {
           const id = `${name}-${v}`.replace(/[^A-Za-z0-9_-]/g, "-")
           return (
-            <div key={v} className="flex-1">
+            <div key={v} className="min-w-[104px] flex-1">
               <input
                 type="radio"
                 id={id}
@@ -46,12 +59,10 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
               <label
                 htmlFor={id}
                 className={clx(
-                  "flex items-center justify-center cursor-pointer border-ui-border-base bg-ui-bg-subtle border text-small-regular h-10 rounded-rounded p-2 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-1 peer-disabled:cursor-not-allowed",
-                  {
-                    "border-ui-border-interactive": v === current,
-                    "hover:shadow-elevation-card-rest transition-shadow ease-in-out duration-150":
-                      v !== current,
-                  }
+                  "flex items-center justify-center cursor-pointer border !text-[14px] font-semibold h-11 rounded-md px-4 transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] peer-focus-visible:ring-4 peer-focus-visible:ring-brand-200 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+                  v === current
+                    ? "border-ink bg-brand-200 text-ink"
+                    : "border-ink/20 bg-white text-ink hover:border-ink"
                 )}
                 data-testid="option-button"
               >

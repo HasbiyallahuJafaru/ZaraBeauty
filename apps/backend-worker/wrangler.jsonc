@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zarabeauty-backend",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "upload_source_maps": true,
+  // Set your own domain here before the first deploy (see DEPLOY.md):
+  // "routes": [{ "pattern": "api.example.com", "custom_domain": true }],
+  "containers": [
+    {
+      "class_name": "MedusaContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "medusa": {
+          "dockerfile": "../backend/Dockerfile",
+          "build_context": "../.."
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "MEDUSA", "class_name": "MedusaContainer" }]
+  },
+  "exports": {
+    "MedusaContainer": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "version_metadata": { "binding": "VERSION" },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+}

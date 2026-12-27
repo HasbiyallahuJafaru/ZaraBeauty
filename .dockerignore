@@ -1,0 +1,15 @@
+# Everything is ignored, then only what the backend image needs is let in.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!.npmrc
+!apps
+apps/*
+!apps/backend
+**/node_modules
+**/.medusa
+**/.env
+**/.env.*
+**/uploads
+**/coverage

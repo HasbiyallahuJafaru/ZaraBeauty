@@ -9,7 +9,7 @@ import {
   StorePrice,
 } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { Button, clx } from "@modules/common/components/ui"
+import { clx, IconButton } from "@modules/common/components/ui"
 import { useState } from "react"
 import { StoreFreeShippingPrice } from "types/global"
 
@@ -210,12 +210,14 @@ function FreeShippingPopup({
       )}
     >
       <div>
-        <Button
-          className="rounded-full bg-neutral-900 shadow-none outline-none border-none text-[15px] p-2"
+        <IconButton
+          type="button"
+          aria-label="Close"
+          className="bg-brand-100 hover:bg-brand-200"
           onClick={() => setIsClosed(true)}
         >
           <XMark />
-        </Button>
+        </IconButton>
       </div>
 
       <div className="w-[400px] bg-black text-white p-6 rounded-lg ">

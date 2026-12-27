@@ -1,0 +1,16 @@
+# Brightening Body Oil: tall bottle with a pale cap. Millimetres, Z up.
+# The flyer cuts this product off, so the shape is ours. Check it against the real bottle.
+# Build all models from apps/storefront: node models/build.mjs
+units("mm")
+
+# The neck stands inside the cap: a bead ring, the screw thread, a rolled lip and an open mouth.
+bottle = revolve([(0,1.2), (17,1.2), (18.5,0), (19.5,0.1), (20.6,0.5), (21.4,1.3), (21.9,2.4), (22,3.6), (22,78), (21.9,80), (21.4,82.2), (20.4,84.4), (18.9,86.4), (16.8,88.1), (14.4,89.3), (12.4,90), (11.4,90.9), (11.1,92), (11.1,93.4), (12.5,93.8), (13,94.3), (13,95), (12.5,95.5), (11.1,95.9), (11.1,109.6), (11.7,110), (11.9,110.6), (11.9,111.4), (11.6,112), (11,112.3), (9.4,112.3), (8.9,112), (8.7,111.5), (8.7,92), (10.5,88), (12,84), (0,84)], segs=128)
+  | smooth(40)
+  | mat("bottle", color=(0.6,0.3,0.05), roughness=0.1)
+# One and three quarter turns, sinking into the neck at both ends.
+grooves = tube([((11.35-1.5*(1-min(1,min(i,70-i)/6)))*cos(i*pi/20), (11.35-1.5*(1-min(1,min(i,70-i)/6)))*sin(i*pi/20), 98.6+i*0.128) for i in range(71)], r=0.95)
+  | smooth(50)
+  | mat("grooves", color=(0.6,0.3,0.05), roughness=0.1)
+cap = revolve([(0,113.6), (12.7,113.6), (12.7,96.8), (13,96.4), (13.7,96.4), (14,96.8), (14,118.2), (13.85,119), (13.4,119.6), (12.6,120), (0,120)], segs=128)
+  | smooth(35)
+  | mat("cap", color=(0.9,0.8,0.8), roughness=0.3)

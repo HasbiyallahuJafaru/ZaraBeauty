@@ -1,103 +1,50 @@
 import { sdk } from "@lib/config"
-import { submitAdyenPayment } from "@lib/data/adyen"
-import { placeOrder } from "@lib/data/cart"
-import { getAuthHeaders, setCartId } from "@lib/data/cookies"
-import { HttpTypes } from "@medusajs/types"
-import { unstable_rethrow } from "next/navigation"
+import { getAuthHeaders, getCacheTag, removeCartId, setCartId } from "@lib/data/cookies"
+import { getRequestOrigin } from "@lib/util/site"
+import { revalidateTag } from "next/cache"
 import { NextRequest, NextResponse } from "next/server"
 
+/*
+ * Paystack and GlobalPay send the customer back here after their hosted
+ * checkout. Completing the cart makes the backend verify the payment with the
+ * provider before an order is created, so the query string is never trusted.
+ */
 export async function GET(req: NextRequest) {
-  const { origin, searchParams } = req.nextUrl
+  const origin = getRequestOrigin(req)
+  const { searchParams } = req.nextUrl
 
   const cartId = searchParams.get("cart_id")
-  const countryCode = searchParams.get("country_code")
-  const paymentIntent = searchParams.get("payment_intent")
-  const paymentIntentClientSecret = searchParams.get(
-    "payment_intent_client_secret"
-  )
-  const redirectStatus = searchParams.get("redirect_status")
+  const countryCode = searchParams.get("country_code")?.toLowerCase()
+  const prefix = countryCode && /^[a-z]{2}$/.test(countryCode) ? `/${countryCode}` : ""
 
-  // Without a country code the middleware resolves the customer's region and
-  // prefixes it; either way every redirect below stays on this origin.
-  const prefix = countryCode ? `/${countryCode}` : ""
-  const rejected = () =>
-    NextResponse.redirect(`${origin}${prefix}/cart?error=payment_failed`)
+  const backToCheckout = (error: string) =>
+    NextResponse.redirect(`${origin}${prefix}/checkout?step=payment&error=${error}`)
 
-  // Adyen returns the shopper here after a redirect, for example to their bank's
-  // authentication page, with the result to submit to the payment session.
-  const redirectResult = searchParams.get("redirectResult")
-
-  if (cartId && redirectResult) {
-    await setCartId(cartId)
-
-    try {
-      // Redirects to the order confirmation once the payment is authorized.
-      await submitAdyenPayment({ details: { redirectResult } }, cartId)
-    } catch (error) {
-      unstable_rethrow(error)
-    }
-
-    return rejected()
-  }
-
-  if (!cartId || !paymentIntent || !paymentIntentClientSecret) {
-    return rejected()
-  }
-
-  const cart = await sdk.client
-    .fetch<HttpTypes.StoreCartResponse>(`/store/carts/${cartId}`, {
-      method: "GET",
-      query: { fields: "payment_collection.payment_sessions.data" },
-      headers: { ...(await getAuthHeaders()) },
-      cache: "no-store",
-    })
-    .then(({ cart }) => cart)
-    .catch(() => null)
-
-  const paymentSession = cart?.payment_collection?.payment_sessions?.find(
-    (session) => session.data?.id === paymentIntent
-  )
-
-  if (
-    !paymentSession ||
-    paymentSession.data?.client_secret !== paymentIntentClientSecret
-  ) {
-    return rejected()
+  if (!cartId) {
+    return NextResponse.redirect(`${origin}${prefix}/cart`)
   }
 
   await setCartId(cartId)
-
-  // The customer backed out or the bank declined. Stripe puts the PaymentIntent
-  // back into `requires_payment_method`, so the Payment Element can mount
-  // against it again — return to the payment step and let them retry.
-  if (redirectStatus === "failed") {
-    const params = new URLSearchParams({ step: "payment" })
-
-    // Forward Stripe's own return parameters so the checkout step can tell how
-    // the off-site authorization ended.
-    for (const key of [
-      "payment_intent",
-      "payment_intent_client_secret",
-      "redirect_status",
-    ]) {
-      const value = searchParams.get(key)
-
-      if (value) {
-        params.set(key, value)
-      }
-    }
-
-    return NextResponse.redirect(`${origin}${prefix}/checkout?${params}`)
-  }
+  const headers = { ...(await getAuthHeaders()) }
 
   try {
-    await placeOrder(cartId)
+    const result = await sdk.store.cart.complete(cartId, {}, headers)
+    revalidateTag(await getCacheTag("carts"), { expire: 0 })
+
+    if (result.type === "order") {
+      revalidateTag(await getCacheTag("orders"), { expire: 0 })
+      await removeCartId()
+      const orderCountry =
+        result.order.shipping_address?.country_code?.toLowerCase() ?? countryCode
+      return NextResponse.redirect(
+        `${origin}/${orderCountry}/order/${result.order.id}/confirmed`
+      )
+    }
+
+    // The cart is still a cart: the provider hasn't confirmed the payment.
+    return backToCheckout("payment_failed")
   } catch (error) {
-    unstable_rethrow(error)
-
-    return NextResponse.redirect(`${origin}${prefix}/cart?error=order_failed`)
+    console.error("Completing cart after payment failed", error)
+    return backToCheckout("order_failed")
   }
-
-  // Only reached when the cart did not convert into an order.
-  return NextResponse.redirect(`${origin}${prefix}/cart?error=order_failed`)
 }

@@ -2,16 +2,13 @@
 import { setAddresses } from "@lib/data/cart"
 import useToggleState from "@lib/hooks/use-toggle-state"
 import compareAddresses from "@lib/util/compare-addresses"
-import { CheckCircleSolid } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
-import Divider from "@modules/common/components/divider"
-import { Heading, Text } from "@modules/common/components/ui"
-import Spinner from "@modules/common/icons/spinner"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useActionState } from "react"
 import BillingAddress from "../billing_address"
 import ErrorMessage from "../error-message"
 import ShippingAddress from "../shipping-address"
+import StepHeader, { stepCardClass } from "../step-header"
 import { SubmitButton } from "../submit-button"
 
 const Addresses = ({
@@ -40,30 +37,18 @@ const Addresses = ({
   const [message, formAction] = useActionState(setAddresses, null)
 
   return (
-    <div className="bg-white">
-      <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
-          className="flex flex-row text-3xl-regular gap-x-2 items-baseline"
-        >
-          Shipping Address
-          {!isOpen && <CheckCircleSolid />}
-        </Heading>
-        {!isOpen && cart?.shipping_address && (
-          <Text>
-            <button
-              onClick={handleEdit}
-              className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-              data-testid="edit-address-button"
-            >
-              Edit
-            </button>
-          </Text>
-        )}
-      </div>
+    <section className={stepCardClass}>
+      <StepHeader
+        number={1}
+        title="Your details"
+        isOpen={isOpen}
+        isDone={!!cart?.shipping_address?.address_1}
+        onEdit={handleEdit}
+        data-testid="edit-address-button"
+      />
       {isOpen ? (
-        <form action={formAction}>
-          <div className="pb-8">
+        <form action={formAction} className="mt-6">
+          <div>
             <ShippingAddress
               customer={customer}
               checked={sameAsBilling}
@@ -73,112 +58,71 @@ const Addresses = ({
 
             {!sameAsBilling && (
               <div>
-                <Heading
-                  level="h2"
-                  className="text-3xl-regular gap-x-4 pb-6 pt-8"
-                >
+                <h3 className="pb-4 pt-6 text-[16px] font-bold text-ink">
                   Billing address
-                </Heading>
+                </h3>
 
                 <BillingAddress cart={cart} />
               </div>
             )}
-            <SubmitButton className="mt-6" data-testid="submit-address-button">
+            <SubmitButton
+              size="large"
+              className="mt-6 w-full"
+              data-testid="submit-address-button"
+            >
               Continue to delivery
             </SubmitButton>
             <ErrorMessage error={message} data-testid="address-error-message" />
           </div>
         </form>
       ) : (
-        <div>
-          <div className="text-small-regular">
-            {cart && cart.shipping_address ? (
-              <div className="flex items-start gap-x-8">
-                <div className="flex items-start gap-x-1 w-full">
-                  <div
-                    className="flex flex-col w-1/3"
-                    data-testid="shipping-address-summary"
-                  >
-                    <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                      Shipping Address
-                    </Text>
-                    <Text className="txt-medium text-ui-fg-subtle">
-                      {cart.shipping_address.first_name}{" "}
-                      {cart.shipping_address.last_name}
-                    </Text>
-                    <Text className="txt-medium text-ui-fg-subtle">
-                      {cart.shipping_address.address_1}{" "}
-                      {cart.shipping_address.address_2}
-                    </Text>
-                    <Text className="txt-medium text-ui-fg-subtle">
-                      {cart.shipping_address.postal_code},{" "}
-                      {cart.shipping_address.city}
-                    </Text>
-                    <Text className="txt-medium text-ui-fg-subtle">
-                      {cart.shipping_address.country_code?.toUpperCase()}
-                    </Text>
-                  </div>
-
-                  <div
-                    className="flex flex-col w-1/3 "
-                    data-testid="shipping-contact-summary"
-                  >
-                    <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                      Contact
-                    </Text>
-                    <Text className="txt-medium text-ui-fg-subtle">
-                      {cart.shipping_address.phone}
-                    </Text>
-                    <Text className="txt-medium text-ui-fg-subtle">
-                      {cart.email}
-                    </Text>
-                  </div>
-
-                  <div
-                    className="flex flex-col w-1/3"
-                    data-testid="billing-address-summary"
-                  >
-                    <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                      Billing Address
-                    </Text>
-
-                    {sameAsBilling ? (
-                      <Text className="txt-medium text-ui-fg-subtle">
-                        Billing and delivery address are the same.
-                      </Text>
-                    ) : (
-                      <>
-                        <Text className="txt-medium text-ui-fg-subtle">
-                          {cart.billing_address?.first_name}{" "}
-                          {cart.billing_address?.last_name}
-                        </Text>
-                        <Text className="txt-medium text-ui-fg-subtle">
-                          {cart.billing_address?.address_1}{" "}
-                          {cart.billing_address?.address_2}
-                        </Text>
-                        <Text className="txt-medium text-ui-fg-subtle">
-                          {cart.billing_address?.postal_code},{" "}
-                          {cart.billing_address?.city}
-                        </Text>
-                        <Text className="txt-medium text-ui-fg-subtle">
-                          {cart.billing_address?.country_code?.toUpperCase()}
-                        </Text>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <Spinner />
-              </div>
+        cart?.shipping_address?.address_1 && (
+          <div className="mt-4 grid gap-5 text-[14px] leading-relaxed text-ink-500 xsmall:grid-cols-2 small:pl-11">
+            <Summary
+              title="Deliver to"
+              address={cart.shipping_address}
+              data-testid="shipping-address-summary"
+            />
+            <div data-testid="shipping-contact-summary">
+              <h3 className="font-bold text-ink">Contact</h3>
+              <p>{cart.shipping_address.phone}</p>
+              <p className="break-words">{cart.email}</p>
+            </div>
+            {!sameAsBilling && cart.billing_address && (
+              <Summary
+                title="Bill to"
+                address={cart.billing_address}
+                data-testid="billing-address-summary"
+              />
             )}
           </div>
-        </div>
+        )
       )}
-      <Divider className="mt-8" />
-    </div>
+    </section>
   )
 }
+
+const Summary = ({
+  title,
+  address,
+  "data-testid": dataTestId,
+}: {
+  title: string
+  address: HttpTypes.StoreCartAddress
+  "data-testid"?: string
+}) => (
+  <div data-testid={dataTestId}>
+    <h3 className="font-bold text-ink">{title}</h3>
+    <p>
+      {address.first_name} {address.last_name}
+    </p>
+    <p>{address.address_1}</p>
+    <p>
+      {[address.city, address.province, address.postal_code]
+        .filter(Boolean)
+        .join(", ")}
+    </p>
+  </div>
+)
 
 export default Addresses

@@ -52,7 +52,7 @@ ${links.join("\n")}
 ## Policies
 - [Shipping information](${base}/shipping)
 - [Return policy](${base}/returns)
-- [Terms of service](${base}/terms)
+- [Terms and conditions](${base}/terms)
 - [Privacy policy](${base}/privacy)
 - [Contact](${base}/contact)
 

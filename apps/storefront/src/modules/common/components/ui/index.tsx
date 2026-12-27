@@ -42,7 +42,7 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
       <Component
         ref={ref}
         className={clsx(
-          "font-semibold",
+          "font-display font-semibold text-ink",
           Component === "h1" && "text-3xl",
           Component === "h2" && "text-2xl",
           Component === "h3" && "text-xl",
@@ -81,20 +81,32 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
         className={clsx(
-          "inline-flex gap-2 items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-          variant === "primary" && "bg-black text-white hover:bg-gray-800",
-          variant === "secondary" &&
-            "bg-white text-black border border-gray-200 hover:bg-gray-50",
-          variant === "transparent" && "bg-transparent hover:bg-gray-100",
-          size === "small" && "h-8 px-3 text-sm",
-          size === "medium" && "h-10 px-4",
-          size === "large" && "h-12 px-6 text-lg",
+          variant === "primary" && "zb-btn-primary",
+          variant === "secondary" && "zb-btn-ghost",
+          variant === "transparent" && "zb-btn hover:bg-brand-100",
+          size === "small" && "zb-btn-sm",
+          size === "large" && "zb-btn-lg",
           className
         )}
         {...props}
       >
-        {isLoading ? "Loading..." : children}
+        {isLoading ? (
+          <>
+            {/* The label stays in place, unseen, so the width never jumps. */}
+            <span className="invisible contents">{children}</span>
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="h-[18px] w-[18px] animate-spin rounded-full border-2 border-current border-r-transparent"
+              />
+              <span className="sr-only">Please wait</span>
+            </span>
+          </>
+        ) : (
+          children
+        )}
       </button>
     )
   }
@@ -109,7 +121,7 @@ export const Container = forwardRef<HTMLDivElement, ContainerProps>(
     return (
       <div
         ref={ref}
-        className={clsx("bg-white rounded-lg p-4", className)}
+        className={clsx("bg-petal-50 rounded-large p-4", className)}
         {...props}
       >
         {children}
@@ -178,7 +190,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       <button
         ref={ref}
         className={clsx(
-          "inline-flex items-center justify-center rounded-md p-2 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2",
+          "zb-icon-btn",
           className
         )}
         {...props}
@@ -414,7 +426,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           type="checkbox"
           id={id}
           className={clsx(
-            "h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900",
+            "h-[18px] w-[18px] rounded accent-ink",
             className
           )}
           {...props}

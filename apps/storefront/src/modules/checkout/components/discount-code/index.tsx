@@ -61,10 +61,10 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"
-              className="txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              className="zb-text-btn"
               data-testid="add-discount-button"
             >
-              Add Promotion Code(s)
+              Have a promo code?
             </button>
 
             {/* <Tooltip content="You can add multiple promotion codes">
@@ -76,7 +76,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
             <>
               <div className="flex w-full gap-x-2">
                 <Input
-                  className="size-full"
+                  className="h-12 w-full"
                   id="promotion-input"
                   name="code"
                   type="text"

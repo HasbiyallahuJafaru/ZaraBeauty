@@ -26,6 +26,9 @@ export default defineConfig([
     "next-env.d.ts",
     "*.config.js",
     "check-env-variables.js",
+    "check-deploy-env.js",
+    ".open-next/**",
+    ".wrangler/**",
     "next-sitemap.js",
   ]),
 ])

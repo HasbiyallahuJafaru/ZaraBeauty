@@ -3,14 +3,16 @@
 import { addToCart } from "@lib/data/cart"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { notifyCartUpdated } from "@lib/util/cart-events"
+import { getProductPrice } from "@lib/util/get-product-price"
 import { isVariantInStock } from "@lib/util/inventory"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
-import { isEqual } from "lodash"
+import isEqual from "lodash/isEqual"
 import { useParams, usePathname } from "next/navigation"
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
+import AskButton from "../ask-button"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
 import { useRouter } from "next/navigation"
@@ -46,6 +48,7 @@ export default function ProductActions({
   )
   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
+  const [justAdded, setJustAdded] = useState(false)
   const countryCode = useParams().countryCode as string
 
   const selectedVariant = useMemo(() => {
@@ -120,19 +123,48 @@ export default function ProductActions({
 
     setIsAdding(true)
 
-    await addToCart({
-      variantId: selectedVariant.id,
-      quantity: 1,
-      countryCode,
-    })
-    notifyCartUpdated()
-
-    setIsAdding(false)
+    try {
+      await addToCart({
+        variantId: selectedVariant.id,
+        quantity: 1,
+        countryCode,
+      })
+      notifyCartUpdated()
+      setJustAdded(true)
+    } finally {
+      setIsAdding(false)
+    }
   }
+
+  useEffect(() => {
+    if (!justAdded) return
+    const timer = setTimeout(() => setJustAdded(false), 2200)
+    return () => clearTimeout(timer)
+  }, [justAdded])
+
+  const buttonLabel = !selectedVariant
+    ? "Choose an option"
+    : !inStock || !isValidVariant
+    ? "Out of stock"
+    : justAdded
+    ? "Added to bag"
+    : "Add to bag"
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     handleAddToCart()
+  }
+
+  // Nothing to sell until the shop sets a price.
+  if (!getProductPrice({ product }).cheapestPrice) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="text-[22px] font-bold text-ink" data-testid="price-on-request">
+          Price on request
+        </p>
+        <AskButton title={product.title} className="zb-btn-primary zb-btn-lg w-full" />
+      </div>
+    )
   }
 
   return (
@@ -164,6 +196,7 @@ export default function ProductActions({
                     <div key={option.id}>
                       <OptionSelect
                         option={option}
+                        variants={product.variants}
                         current={options[option.id]}
                         updateOption={setOptionValue}
                         title={option.title ?? ""}
@@ -200,16 +233,47 @@ export default function ProductActions({
               !isValidVariant
             }
             variant="primary"
-            className="w-full h-10"
+            size="large"
+            className="w-full mt-2"
             isLoading={isAdding}
             data-testid="add-product-button"
           >
-            {!selectedVariant
-              ? "Select variant"
-              : !inStock || !isValidVariant
-              ? "Out of stock"
-              : "Add to cart"}
+              <span
+                key={buttonLabel}
+                className="zb-label inline-flex items-center gap-2"
+              >
+                {justAdded && (
+                  <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
+                    <path
+                      d="M4 10.5l4 4 8-9"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+                {buttonLabel}
+              </span>
           </Button>
+          <span className="sr-only" role="status">
+            {justAdded ? `${product.title} added to your bag` : ""}
+          </span>
+
+          {/* COPY: Review before shipping */}
+          <ul className="mt-3 grid grid-cols-3 gap-2 text-center text-[12px] leading-snug text-ink-500">
+            {[
+              ["Lagos", "1-2 days"],
+              ["Nationwide", "3-5 days"],
+              ["Spa pick-up", "Free"],
+            ].map(([place, time]) => (
+              <li key={place} className="rounded-md border border-ink/10 bg-petal-50 px-2 py-3">
+                <span className="block font-bold text-ink">{place}</span>
+                {time}
+              </li>
+            ))}
+          </ul>
         </form>
         <MobileActions
           product={product}
